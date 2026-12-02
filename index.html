@@ -2415,3 +2415,81 @@ html body .tab-bar .tab-btn.active-tab2 {
 
 </body>
 </html>
+<script>
+// ===== เดือนปัจจุบัน + ลบข้อมูลเดือนเก่า =====
+(function () {
+    const select = document.getElementById('monthYearSelect');
+
+    const keyOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    let shownMonth = '';
+
+    // ปุ่มกลับเดือนปัจจุบัน
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'modal-btn';
+    btn.textContent = '📅 เดือนปัจจุบัน';
+    btn.onclick = () => {
+        if (keyOf(new Date()) !== shownMonth) {
+            setupMonths();
+        } else if (select.value !== shownMonth) {
+            select.value = shownMonth;
+            changeMonth();
+        }
+    };
+    select.parentElement.appendChild(btn);
+
+    // สร้างรายการเดือน: เดือนปัจจุบัน + ล่วงหน้า 12 เดือน
+    function setupMonths() {
+        const now = new Date();
+        select.innerHTML = '';
+
+        for (let i = 0; i <= 12; i++) {
+            const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+            select.add(new Option(`${thaiMonths[d.getMonth()]} ${d.getFullYear() + 543}`, keyOf(d)));
+        }
+
+        shownMonth = keyOf(now);
+        select.value = shownMonth;
+        changeMonth();
+        deleteOldMonths();
+    }
+
+    // ลบข้อมูลเดือนก่อนเดือนปัจจุบัน
+    async function deleteOldMonths() {
+        const current = keyOf(new Date());
+        const isOld = k => /^\d{4}-\d{2}$/.test(k) && k < current;
+
+        try {
+            if (db) {
+                // เช็กเวลาจากเซิร์ฟเวอร์ กันเครื่องที่ตั้งวันที่ผิดลบข้อมูล
+                const ref = db.collection('setLP_meta').doc('clock');
+                await ref.set({ t: firebase.firestore.FieldValue.serverTimestamp() });
+                const snap = await ref.get({ source: 'server' });
+                if (keyOf(snap.data().t.toDate()) !== current) return;
+
+                const all = await db.collection('vacation_leaves').get({ source: 'server' });
+                await Promise.all(
+                    all.docs.filter(doc => isOld(doc.id)).map(doc => doc.ref.delete())
+                );
+            }
+
+            Object.keys(localStorage)
+                .filter(k => k.startsWith('leave_data_') && isOld(k.replace('leave_data_', '')))
+                .forEach(k => localStorage.removeItem(k));
+
+        } catch (e) {
+            console.log('ลบข้อมูลเดือนเก่าไม่สำเร็จ:', e);
+        }
+    }
+
+    // เปิดแอปค้างไว้ข้ามเดือน ให้เปลี่ยนเดือนเอง
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && keyOf(new Date()) !== shownMonth
+            && dirtySel.size === 0 && dirtyNote.size === 0) {
+            setupMonths();
+        }
+    });
+
+    setupMonths();
+})();
+</script>
