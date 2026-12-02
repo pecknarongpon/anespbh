@@ -2493,3 +2493,39 @@ html body .tab-bar .tab-btn.active-tab2 {
     setupMonths();
 })();
 </script>
+<script>
+// ===== แถวเลือกเดือน : เรียงแถวเดียว + ปุ่มไอคอนปฏิทิน =====
+(function () {
+    const select = document.getElementById('monthYearSelect');
+    const btn = select.parentElement.querySelector('button');
+    if (!btn) return;
+
+    btn.id = 'calNowBtn';
+    btn.className = '';
+    btn.textContent = '🗓️';
+    btn.title = 'เดือนปัจจุบัน';
+    btn.setAttribute('aria-label', 'เดือนปัจจุบัน');
+    btn.before(':');
+
+    const style = document.createElement('style');
+    style.textContent = `
+        #vacationPage .header-controls {
+            flex-wrap: nowrap; justify-content: center; gap: 6px; padding: 10px 8px;
+        }
+        #vacationPage .header-controls label { white-space: nowrap; }
+        #vacationPage .header-controls select { min-width: 0; }
+        #vacationPage #calNowBtn {
+            flex: 0 0 40px; height: 40px; padding: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.35rem; cursor: pointer;
+            background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+        }
+        #vacationPage #calNowBtn:active { transform: scale(.94); }
+        @media (max-width: 600px) {
+            #vacationPage .header-controls label { font-size: .85rem; }
+            #vacationPage .header-controls select { flex: 1; padding: 9px 8px; font-size: .95rem; }
+        }
+    `;
+    document.head.appendChild(style);
+})();
+</script>
