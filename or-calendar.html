@@ -1296,7 +1296,7 @@
     if(typeof firebase==='undefined' || !firebase.auth) return gate('โหลดระบบฐานข้อมูลไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดใหม่');
     firebase.initializeApp(firebaseConfig);
     fs = firebase.firestore();
-    try{ fs.settings({experimentalAutoDetectLongPolling:true, merge:true}); }catch(e){}   // เครือข่ายที่บล็อกการเชื่อมต่อแบบสตรีม
+    try{ fs.settings({experimentalForceLongPolling:true, useFetchStreams:false, merge:true}); }catch(e){}   // iPhone/Safari และเครือข่ายบางแห่งทำให้ตัวฟังข้อมูลค้าง ใช้การเชื่อมต่อแบบ long polling แทน
     firebase.auth().onAuthStateChanged(user=>{
       if(user && user.email===SHARED_EMAIL) startSync();
       else { stopSync(); gate('', {login:true}); }
