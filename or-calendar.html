@@ -325,21 +325,21 @@
       </div>
       <div class="field" role="radiogroup" aria-label="เพศ"><span class="flabel">เพศ</span>
         <div class="pills">
-          <label class="pill"><input type="radio" name="fGender" value="ชาย" required><span>ชาย</span></label>
+          <label class="pill"><input type="radio" name="fGender" value="ชาย"><span>ชาย</span></label>
           <label class="pill"><input type="radio" name="fGender" value="หญิง"><span>หญิง</span></label>
           <label class="pill"><input type="radio" name="fGender" value="เด็กชาย"><span>เด็กชาย</span></label>
           <label class="pill"><input type="radio" name="fGender" value="เด็กหญิง"><span>เด็กหญิง</span></label>
         </div>
       </div>
-      <div class="field"><label for="fAge">อายุ (ปี)</label><input type="number" id="fAge" min="0" max="120" inputmode="numeric" required></div>
+      <div class="field"><label for="fAge">อายุ (ปี)</label><input type="number" id="fAge" min="0" max="120" inputmode="numeric"></div>
       <div class="field"><label for="fCongenital">โรคประจำตัว</label>
         <div class="withpill">
           <button type="button" class="togglepill" id="btnNoUD" aria-pressed="false">No U/D</button>
-          <input type="text" id="fCongenital" list="dl_congenital" autocomplete="off" placeholder="ระบุโรคประจำตัว" required>
+          <input type="text" id="fCongenital" list="dl_congenital" autocomplete="off" placeholder="ระบุโรคประจำตัว">
         </div>
       </div>
-      <div class="field"><label for="fDiagnosis">Diagnosis</label><input type="text" id="fDiagnosis" list="dl_diagnosis" autocomplete="off" required></div>
-      <div class="field"><label for="fSurgery">Operation</label><input type="text" id="fSurgery" list="dl_surgery" autocomplete="off" required></div>
+      <div class="field"><label for="fDiagnosis">Diagnosis</label><input type="text" id="fDiagnosis" list="dl_diagnosis" autocomplete="off"></div>
+      <div class="field"><label for="fSurgery">Operation</label><input type="text" id="fSurgery" list="dl_surgery" autocomplete="off"></div>
       <div class="field"><label for="fPremed">Premed</label><input type="text" id="fPremed" list="dl_premed" autocomplete="off"></div>
       <div class="field"><label for="fNpo">NPO</label>
         <div class="withpill">
@@ -355,7 +355,7 @@
       </div>
       <div class="field"><label for="fNote">Note</label><input type="text" id="fNote"></div>
       <div class="field"><label for="fDoctor">แพทย์</label>
-        <select id="fDoctor" required><option value="">-</option></select>
+        <select id="fDoctor"><option value="">-</option></select>
       </div>
       <div class="field"><label for="fFiles">แนบรูปภาพ (เลือกได้หลายไฟล์)</label><input type="file" id="fFiles" multiple accept="image/*,.pdf">
         <span id="fileEditNote" style="display:none;font-size:11px;color:var(--ink-soft);">เลือกไฟล์ใหม่เพื่อแทนที่ไฟล์เดิม หรือเว้นว่างไว้เพื่อคงไฟล์เดิม</span>
@@ -476,7 +476,8 @@
   const thaiMonths = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
   let curYear, curMonth;
   let activeDate = null;
-  let editingCaseId = null;
+  let editingCaseId = null, editingBase = null;   // editingBase = สำเนา case ตอนเปิดแก้ไข ใช้สร้างกลับถ้าอีกเครื่องลบไปก่อน
+  const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
   let formNotAdmitted = false;
   const fileStore = {};
 
@@ -610,17 +611,18 @@
 
     const byDoc = {};
     dayCases.forEach(c=>{
-      byDoc[c.doctorId] = byDoc[c.doctorId] || {count:0, items:[]};
-      byDoc[c.doctorId].count++;
-      byDoc[c.doctorId].items.push({surgery:c.surgery, notAdmitted:c.notAdmitted});
+      const k = c.doctorId && docById(c.doctorId) ? c.doctorId : '_none';
+      byDoc[k] = byDoc[k] || {count:0, items:[]};
+      byDoc[k].count++;
+      byDoc[k].items.push({surgery:c.surgery, notAdmitted:c.notAdmitted});
     });
     const ov = $('#overviewList');
     ov.innerHTML = Object.keys(byDoc).length ? Object.keys(byDoc).map(id=>{
-      const doc = docById(id); if(!doc) return '';
+      const doc = id === '_none' ? null : docById(id);
       const info = byDoc[id];
-      const lines = info.items.slice().sort((a,b)=> Number(!!a.notAdmitted)-Number(!!b.notAdmitted)).map(it=>`<div class="oper-line${it.notAdmitted?' notadmit':''}">${escapeHTML(it.surgery)}${it.notAdmitted?' - ผู้ป่วยไม่มา admit':''}</div>`).join('');
+      const lines = info.items.slice().sort((a,b)=> Number(!!a.notAdmitted)-Number(!!b.notAdmitted)).map(it=>`<div class="oper-line${it.notAdmitted?' notadmit':''}">${escapeHTML(String(it.surgery||'').trim() || '(ไม่ระบุ Operation)')}${it.notAdmitted?' - ผู้ป่วยไม่มา admit':''}</div>`).join('');
       return `<div class="overview">
-        <p class="oname">แพทย์${escapeHTML(doc.first)} ${escapeHTML(doc.last)} (${escapeHTML(doc.specialty)})</p>
+        <p class="oname">${doc ? `แพทย์${escapeHTML(doc.first)} ${escapeHTML(doc.last)} (${escapeHTML(doc.specialty)})` : 'ไม่ระบุแพทย์'}</p>
         <p class="ocount">${info.count} case</p>
         <div class="operlist">${lines}</div>
       </div>`;
@@ -630,7 +632,8 @@
     const caseCard = c=>{
       const doc = docById(c.doctorId);
       const n = c.fileCount || 0;
-      const nameLine = `พ.${escapeHTML(doc?doc.first:'-')} — ${escapeHTML(c.surgery)}`;
+      const has = v => { const t = String(v ?? '').trim(); return t && t !== '-'; };
+      const nameLine = escapeHTML([doc ? 'พ.'+doc.first : '', has(c.surgery) ? c.surgery : ''].filter(Boolean).join(' — ') || `ห้อง ${c.room}`);
       const setOr = setOrText(c);
       return `<div class="case ${c.notAdmitted ? 'noshow' : 'room'+escapeHTML(c.room)}" data-case="${c.id}">
         <div class="casehead">
@@ -638,11 +641,11 @@
           <button type="button" class="filenote${n ? '' : ' nofile'}" data-open-files="${c.id}">📎 ดูใบ Pre Operation</button>
         </div>
         <p><strong>ห้องผ่าตัด:</strong> ห้อง ${escapeHTML(c.room)}</p>
-        <p><strong>เพศ:</strong> ${escapeHTML(c.gender)} &nbsp; <strong>อายุ:</strong> ${c.age} ปี</p>
-        <p><strong>โรคประจำตัว:</strong> ${escapeHTML(c.congenital)}</p>
-        <p><strong>Diagnosis:</strong> ${escapeHTML(c.diagnosis)}</p>
-        <p><strong>Operation:</strong> ${escapeHTML(c.surgery)}</p>
-        <p><strong>NPO:</strong> ${escapeHTML(c.npo||'-')}</p>
+        ${(has(c.gender) || has(c.age)) ? `<p>${has(c.gender) ? `<strong>เพศ:</strong> ${escapeHTML(c.gender)}` : ''}${has(c.gender) && has(c.age) ? ' &nbsp; ' : ''}${has(c.age) ? `<strong>อายุ:</strong> ${escapeHTML(c.age)} ปี` : ''}</p>` : ''}
+        ${has(c.congenital) ? `<p><strong>โรคประจำตัว:</strong> ${escapeHTML(c.congenital)}</p>` : ''}
+        ${has(c.diagnosis) ? `<p><strong>Diagnosis:</strong> ${escapeHTML(c.diagnosis)}</p>` : ''}
+        ${has(c.surgery) ? `<p><strong>Operation:</strong> ${escapeHTML(c.surgery)}</p>` : ''}
+        ${has(c.npo) ? `<p><strong>NPO:</strong> ${escapeHTML(c.npo)}</p>` : ''}
         ${c.premed ? `<p><strong>Premed:</strong> ${escapeHTML(c.premed)}</p>` : ''}
         ${setOr ? `<p><strong>Set OR:</strong> ${escapeHTML(setOr)}</p>` : ''}
         ${c.note ? `<p><strong>Note:</strong> ${escapeHTML(c.note)}</p>` : ''}
@@ -702,7 +705,7 @@
   });
   $('#doctorForm').addEventListener('submit', e=>{
     e.preventDefault();
-    doctors.push({id:'d'+Date.now(), first:$('#dFirst').value.trim(), last:$('#dLast').value.trim(), specialty:$('#dSpecialty').value.trim()});
+    doctors.push({id:newId('d'), first:$('#dFirst').value.trim(), last:$('#dLast').value.trim(), specialty:$('#dSpecialty').value.trim()});
     saveDoctors(); $('#doctorForm').reset(); renderDoctorList(); refreshDoctorSelect();
   });
 
@@ -717,8 +720,6 @@
   function isOn(btn){ return $(btn).getAttribute('aria-pressed')==='true'; }
   function setOn(btn, on){
     $(btn).setAttribute('aria-pressed', on ? 'true' : 'false');
-    // เลือก No U/D แล้วไม่ต้องกรอกโรคประจำตัว
-    if(btn==='#btnNoUD') $('#fCongenital').required = !on;
   }
   // No U/D และ AMN ใช้แทนข้อความในช่อง (เลือกอย่างใดอย่างหนึ่ง)
   [['#btnNoUD','#fCongenital'], ['#btnAMN','#fNpo']].forEach(([btn,input])=>{
@@ -739,8 +740,8 @@
   }
   function readCaseForm(){
     return {
-      room: getRadio('fRoom'), doctorId: $('#fDoctor').value, gender: getRadio('fGender'),
-      age: Number($('#fAge').value),
+      room: getRadio('fRoom'), doctorId: $('#fDoctor').value, gender: getRadio('fGender') || '',
+      age: $('#fAge').value.trim() === '' ? '' : Number($('#fAge').value),
       congenital: isOn('#btnNoUD') ? 'No U/D' : $('#fCongenital').value.trim(),
       diagnosis: $('#fDiagnosis').value.trim(), surgery: $('#fSurgery').value.trim(),
       premed: $('#fPremed').value.trim(),
@@ -775,6 +776,7 @@
   }
   function openEdit(caseId){
     const c = cases.find(x=>x.id===caseId); if(!c) return;
+    editingBase = JSON.parse(JSON.stringify(c));
     editingCaseId = caseId;
     formNotAdmitted = !!c.notAdmitted;
     refreshDoctorSelect();
@@ -812,14 +814,15 @@
     rememberInputs();
     const files = $('#fFiles').files;
     if(editingCaseId){
-      const c = cases.find(x=>x.id===editingCaseId);
+      let c = cases.find(x=>x.id===editingCaseId);
+      if(!c && editingBase){ c = editingBase; cases.push(c); }   // อีกเครื่องลบไปแล้ว: ใครบันทึกทีหลังชนะ จึงสร้างกลับ
       if(c){
         Object.assign(c, readCaseForm());
         c.notAdmitted = formNotAdmitted;
         if(files.length){ setCaseFiles(c.id, files); c.fileCount = files.length; }
       }
     } else {
-      const id = 'c'+Date.now();
+      const id = newId('c');
       const entry = { id, date: activeDate, ...readCaseForm(), notAdmitted:false };
       if(files.length){ setCaseFiles(id, files); entry.fileCount = files.length; }
       cases.push(entry);
@@ -840,7 +843,8 @@
         // ดึงเฉพาะช่องที่กรอก (เว้นว่างหรือ "-" ถือว่าไม่ได้กรอก)
         const filled = v => { const t = String(v ?? '').trim(); return t && t !== '-' ? t : ''; };
         const line = (label, v) => { if(filled(v)) out += `${label}${filled(v)}\n`; };
-        out += `${c.gender} ${c.age} ปี${filled(c.congenital) ? ` โรคประจำตัว ${filled(c.congenital)}` : ''}\n`;
+        const head = [filled(c.gender), filled(c.age) ? `${filled(c.age)} ปี` : '', filled(c.congenital) ? `โรคประจำตัว ${filled(c.congenital)}` : ''].filter(Boolean).join(' ');
+        if(head) out += head + '\n';
         line('Diagnosis : ', c.diagnosis);
         line('Operation : ', c.surgery);
         line('NPO ', c.npo);
@@ -860,8 +864,8 @@
       if(!list.length) return '';
       const rows = list.map((c,i)=>{
         const doc = docById(c.doctorId);
-        const name = `${i+1}. ${c.surgery} (${c.gender} ${c.age} ปี${doc ? ` พ.${doc.first}` : ''})`;
-        const btn = (step, icon, word, off)=> `<button type="button" data-move="${c.id}" data-step="${step}" aria-label="เลื่อน ${escapeHTML(c.surgery)} ${word}"${off?' disabled':''}>${icon}</button>`;
+        const name = `${i+1}. ${String(c.surgery||'').trim() || 'ไม่ระบุ Operation'} ${(()=>{ const t = [c.gender, String(c.age ?? '').trim() ? c.age+' ปี' : '', doc ? 'พ.'+doc.first : ''].filter(x=>String(x||'').trim()).join(' '); return t ? `(${t})` : ''; })()}`;
+        const btn = (step, icon, word, off)=> `<button type="button" data-move="${c.id}" data-step="${step}" aria-label="เลื่อน case ที่ ${i+1} ${word}"${off?' disabled':''}>${icon}</button>`;
         return `<div class="reorderrow"><span>${escapeHTML(name)}</span>${list.length>1 ? btn(-1,'▲','ขึ้น',i===0) + btn(1,'▼','ลง',i===list.length-1) : ''}</div>`;
       }).join('');
       return `<div class="reorderroom room${r}"><h3>ห้อง ${r}</h3>${rows}</div>`;
@@ -1172,7 +1176,7 @@
     const data = {doctor:$('#ocDoctor').value, board:isOn('#ocBoard'), name:$('#ocCase').value.trim(), qty:$('#ocQty').value.trim(), status:ocStatus};
     if(!data.name) return;
     const old = day.cases.find(c=>c.id===ocEditId);
-    if(old) Object.assign(old, data); else day.cases.push({id:'o'+Date.now(), ...data});
+    if(old) Object.assign(old, data); else day.cases.push({id:newId('o'), ...data});
     day.none = false;
     saveOc(); resetOcForm(); renderOc();
   });
