@@ -608,21 +608,50 @@ html body .tab-bar .tab-btn.active-tab2 {
 }
 
     </style>
+<style id="merge-pages">
+html body .tab-bar { grid-template-columns: repeat(3, 1fr); }
+html body .tab-bar::before { width: calc((100% - 8px) / 3); }
+html body .tab-bar:has(#tabBtn1.active-tab1)::before { transform: translateX(100%); }
+html body .tab-bar:has(#tabBtn2.active-tab2)::before { transform: translateX(200%); }
+html body .tab-bar .tab-btn { padding-left: 4px; padding-right: 4px; font-size: .9rem; }
+@supports not selector(:has(*)) { html body .tab-bar .tab-btn.active-tab1, html body .tab-bar .tab-btn.active-tab2 { background: var(--jade); } }
+
+#orPage.visible { display: flex !important; flex-direction: column; flex: 1; min-height: 0; margin: 0 -0.75rem; }
+#orPage iframe { flex: 1; width: 100%; min-height: 0; border: 0; }
+html body.or-open { height: 100vh; height: 100dvh; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+    padding-top: max(.5rem, env(safe-area-inset-top)); padding-bottom: 0; }
+html body.or-open .tab-bar { width: 100%; flex: none; margin-bottom: 8px; }
+html body.or-open #dbStatusBanner { display: none; }
+
+#vacLock.visible { display: block !important; }
+#vacLockForm { max-width: 22rem; margin: 24px auto; padding: 28px 22px; text-align: center; background: var(--card); border: 1px solid var(--line); border-radius: 24px; }
+#vacLockForm .lock-icon { font-size: 2rem; margin-bottom: 8px; }
+#vacLockForm label { display: block; font-weight: 600; margin-bottom: 12px; }
+#vacLockForm input { width: 100%; box-sizing: border-box; padding: 12px; font-size: 16px; text-align: center; border: 1px solid var(--line); border-radius: 12px; }
+#vacLockForm #vacLockMsg { min-height: 1.5em; margin: 6px 0; color: var(--coral); font-size: .85rem; }
+#vacLockForm button { width: 100%; padding: 12px; border: 0; border-radius: 12px; background: var(--jade); color: #fff; font-weight: 600; cursor: pointer; }
+</style>
 </head>
 
-<body class="bg-slate-100 min-h-screen py-6 px-3">
+<body class="bg-slate-100 min-h-screen py-6 px-3 or-open">
 
     <!-- แถบเลือกโหมด -->
     <div class="tab-bar">
-        <button id="tabBtn1" class="tab-btn active-tab1" onclick="switchTab(1)">รายงาน Set LP</button>
+        <button id="tabBtn0" class="tab-btn active-tab1" onclick="switchTab(0)">ตารางผ่าตัด</button>
+        <button id="tabBtn1" class="tab-btn" onclick="switchTab(1)">รายงาน Set LP</button>
         <button id="tabBtn2" class="tab-btn" onclick="switchTab(2)">ลาพักร้อน</button>
     </div>
 
     <!-- สถานะ Firebase -->
     <div id="dbStatusBanner" class="max-w-xl mx-auto mb-3 text-center text-xs font-semibold rounded-xl py-2 px-3"></div>
 
-    <!-- หน้า 1 : Set LP -->
-    <div id="setLPPage" class="page-section visible flex justify-center items-start">
+    <!-- หน้า 1 : ตารางผ่าตัด (ไฟล์ or-calendar.html) -->
+    <div id="orPage" class="page-section visible">
+        <iframe src="./or-calendar.html" title="ตารางการผ่าตัด" allow="clipboard-write"></iframe>
+    </div>
+
+    <!-- หน้า 2 : Set LP -->
+    <div id="setLPPage" class="page-section flex justify-center items-start">
 
         <div class="max-w-xl w-full bg-white rounded-3xl shadow-lg overflow-hidden p-5 sm:p-6 border border-slate-200">
 
@@ -720,7 +749,18 @@ html body .tab-bar .tab-btn.active-tab2 {
 
     </div>
 
-    <!-- หน้า 2 : ลาพักร้อน -->
+    <!-- หน้า 3 : ใส่รหัสผ่านก่อนเข้าตารางลา -->
+    <div id="vacLock" class="page-section">
+        <form id="vacLockForm">
+            <div class="lock-icon">🔒</div>
+            <label for="vacPass">ใส่รหัสผ่านเพื่อเข้าหน้าลาพักร้อน</label>
+            <input type="password" id="vacPass" autocomplete="off" required>
+            <div id="vacLockMsg" role="alert"></div>
+            <button type="submit">เข้าสู่หน้าลาพักร้อน</button>
+        </form>
+    </div>
+
+    <!-- หน้า 3 : ลาพักร้อน -->
     <div id="vacationPage" class="page-section">
 
         <div class="container">
@@ -839,7 +879,7 @@ html body .tab-bar .tab-btn.active-tab2 {
         // ============================================================
 
         const firebaseConfig = {
-            apiKey: "AIzaSyBh4EEA1Dm9ikKH288qZwOHTqaU4-b_yk",
+            apiKey: "AIzaSyBh4EEA1Dm9ikKH288qZwqOHTqaU4-b_yk",
             authDomain: "lpnvac-1fae9.firebaseapp.com",
             projectId: "lpnvac-1fae9",
             storageBucket: "lpnvac-1fae9.firebasestorage.app",
@@ -1002,25 +1042,44 @@ html body .tab-bar .tab-btn.active-tab2 {
         // Switch Tab
         // ============================================================
 
+        // ★ เปลี่ยนรหัสผ่านหน้าลาพักร้อนที่บรรทัดนี้ ★
+        const VAC_PASSWORD = '1216';
+        let vacUnlocked = false;
+
         function switchTab(tabNum) {
 
-            const page1 = document.getElementById('setLPPage');
-            const page2 = document.getElementById('vacationPage');
-            const btn1 = document.getElementById('tabBtn1');
-            const btn2 = document.getElementById('tabBtn2');
+            // ออกจากหน้าลาแล้วล็อกใหม่
+            if (tabNum !== 2) vacUnlocked = false;
 
-            if (tabNum === 1) {
-                page1.classList.add('visible');
-                page2.classList.remove('visible');
-                btn1.classList.add('active-tab1');
-                btn2.classList.remove('active-tab2');
-            } else {
-                page1.classList.remove('visible');
-                page2.classList.add('visible');
-                btn2.classList.add('active-tab2');
-                btn1.classList.remove('active-tab1');
-            }
+            const show = {
+                orPage: tabNum === 0,
+                setLPPage: tabNum === 1,
+                vacLock: tabNum === 2 && !vacUnlocked,
+                vacationPage: tabNum === 2 && vacUnlocked
+            };
+            Object.keys(show).forEach(id => document.getElementById(id).classList.toggle('visible', show[id]));
+
+            document.getElementById('tabBtn0').classList.toggle('active-tab1', tabNum === 0);
+            document.getElementById('tabBtn1').classList.toggle('active-tab1', tabNum === 1);
+            document.getElementById('tabBtn2').classList.toggle('active-tab2', tabNum === 2);
+            document.body.classList.toggle('or-open', tabNum === 0);
+
+            document.getElementById('vacPass').value = '';
+            document.getElementById('vacLockMsg').textContent = '';
         }
+
+        document.getElementById('vacLockForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const input = document.getElementById('vacPass');
+            if (input.value === VAC_PASSWORD) {
+                vacUnlocked = true;
+                switchTab(2);
+            } else {
+                document.getElementById('vacLockMsg').textContent = 'รหัสผ่านไม่ถูกต้อง';
+                input.value = '';
+                input.focus();
+            }
+        });
 
         // ============================================================
         // Set LP
