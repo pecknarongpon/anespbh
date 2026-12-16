@@ -1239,13 +1239,17 @@
   // ถ้าอ่านได้โดยไม่ล็อกอิน แปลว่ายังไม่ได้ตั้ง Rules จะไม่ยอมให้ใส่ข้อมูลผู้ป่วย
   async function isProtected(){
     for(const col of Object.keys(appliers)){
-      const res = await fetch(`https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/${col}?pageSize=1&key=${firebaseConfig.apiKey}`, {cache:'no-store'});
+      const ctl = new AbortController(), timer = setTimeout(()=>ctl.abort(), 10000);
+      let res; try{ res = await fetch(`https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/${col}?pageSize=1&key=${firebaseConfig.apiKey}`, {cache:'no-store', signal:ctl.signal}); } finally { clearTimeout(timer); }
       if(res.status!==403) return res.status;
     }
     return true;
   }
   // เช็กเวลาจากเซิร์ฟเวอร์ กันเครื่องที่ตั้งวันที่ผิดลบข้อมูลของทุกคน
   async function checkClock(){
+    try{ await Promise.race([checkClockRaw(), new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')), 10000))]); }catch(e){ clockOk = false; }
+  }
+  async function checkClockRaw(){
     try{
       const ref = fs.collection('or_settings').doc('clock');
       await ref.set({t: firebase.firestore.FieldValue.serverTimestamp()});
@@ -1253,7 +1257,8 @@
       clockOk = toISO(t.getFullYear(), t.getMonth(), t.getDate())===isoToday();
     }catch(e){ clockOk = false; }
   }
-  function stopSync(){ unsubs.forEach(u=>u()); unsubs = []; cloudReady = false; }
+  function stopSync(){ unsubs.forEach(u=>u()); unsubs = []; cloudReady = false; clearTimeout(watchdog); }
+  let watchdog = null;
   async function startSync(){
     stopSync(); gate('กำลังโหลดข้อมูล…');
     let status;
@@ -1263,6 +1268,10 @@
       : `ตรวจฐานข้อมูลไม่ผ่าน (รหัส ${status}) ตรวจค่าเชื่อมต่อใน Firebase`, {retry:true});
     const waiting = new Set(Object.keys(appliers));
     let started = false;
+    clearTimeout(watchdog);
+    watchdog = setTimeout(()=>{
+      if(!started) gate('เชื่อมต่อฐานข้อมูลไม่สำเร็จ (ไม่ตอบกลับ: ' + [...waiting].join(', ') + ') ลองสลับเป็นสัญญาณมือถือ/Wi-Fi อื่น แล้วกดลองใหม่', {retry:true});
+    }, 15000);
     Object.keys(appliers).forEach(col=>{
       unsubs.push(fs.collection(col).onSnapshot({includeMetadataChanges:true}, async snap=>{
         if(!started && snap.metadata.fromCache) return;
@@ -1276,8 +1285,8 @@
           started = true; cloudReady = true;
           // ครั้งแรกสุดของระบบ: ใส่รายชื่อแพทย์เริ่มต้น
           if(!shadow.or_settings.names){ doctors = seedDoctors(); saveDoctors(); push('or_settings', {names:oc.names}); }
-          await checkClock(); purgePastDates(); purgeOncall();
-          $('#cloudGate').hidden = true;
+          $('#cloudGate').hidden = true; clearTimeout(watchdog);
+          checkClock().then(()=>{ purgePastDates(); purgeOncall(); });
         }
         refreshScreen();
       }, ()=>{ stopSync(); gate('ไม่มีสิทธิ์อ่านข้อมูล ตรวจ Rules และบัญชีผู้ใช้', {retry:true}); }));
@@ -1287,6 +1296,7 @@
     if(typeof firebase==='undefined' || !firebase.auth) return gate('โหลดระบบฐานข้อมูลไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดใหม่');
     firebase.initializeApp(firebaseConfig);
     fs = firebase.firestore();
+    try{ fs.settings({experimentalAutoDetectLongPolling:true, merge:true}); }catch(e){}   // เครือข่ายที่บล็อกการเชื่อมต่อแบบสตรีม
     firebase.auth().onAuthStateChanged(user=>{
       if(user && user.email===SHARED_EMAIL) startSync();
       else { stopSync(); gate('', {login:true}); }
