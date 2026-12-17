@@ -230,6 +230,26 @@
   .namerow .smallbtn{flex:none;min-height:40px;padding:6px 14px;border-radius:999px;}
   .occard h4{margin:0 0 4px;font-size:15px;}
   .occard p{margin:0;font-size:14px;}
+  .case .caseactions{justify-content:space-between;align-items:center;flex-wrap:nowrap;}
+  .case .actgrp{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+  .case .rvbtn{font-size:17px;letter-spacing:1px;padding:4px 12px;}
+  .case.rv-accept{border:4px solid #14532d;box-shadow:0 0 0 3px rgba(20,83,45,.28);}
+  .case.rv-suggest{border:4px solid #b45309;box-shadow:0 0 0 3px rgba(180,83,9,.30);}
+  .case.rv-accept .rvbtn{background:#dcfce7;border-color:#14532d;}
+  .case.rv-suggest .rvbtn{background:#ffedd5;border-color:#b45309;}
+  .case .rvnote{margin-top:8px;padding:8px 10px;border-radius:8px;background:#fff7ed;border-left:4px solid #b45309;color:#7c2d12;}
+  .rvmodal{display:none;position:fixed;inset:0;z-index:60;background:rgba(5,20,22,.45);align-items:flex-end;justify-content:center;}
+  .rvmodal.open{display:flex;}
+  .rvsheet{background:var(--bg);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:52vh;overflow:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25);}
+  .rvsheet h3{margin:0 0 4px;font-size:16px;}
+  .rvsheet .rvsum{margin:0 0 12px;font-size:13px;color:var(--ink-soft);line-height:1.5;}
+  .rvsheet .rvrow{display:flex;gap:10px;}
+  .rvsheet .rvrow .btn{flex:1;width:auto;}
+  .rvsheet .rvaccept{background:#14532d;border-color:#14532d;color:#fff;}
+  .rvsheet .rvsuggest{background:#b45309;border-color:#b45309;color:#fff;}
+  .rvsheet textarea{display:block;width:100%;box-sizing:border-box;margin:12px 0 10px;min-height:84px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:inherit;font:inherit;font-size:15px;}
+  .rvsheet .rvlinks{margin-top:10px;display:flex;justify-content:space-between;}
+  .rvsheet .rvlink{background:none;border:none;color:var(--ink-soft);font:inherit;font-size:13px;text-decoration:underline;padding:6px 2px;cursor:pointer;}
   .ocmodal{display:none;position:fixed;inset:0;z-index:50;background:rgba(5,20,22,.6);align-items:center;justify-content:center;padding:16px;}
   .ocmodal.open{display:flex;}
   .ocsheet{background:var(--bg);border-radius:16px;padding:14px;width:100%;max-width:520px;max-height:86vh;display:flex;flex-direction:column;}
@@ -465,6 +485,22 @@
   </div>
 </div>
 
+<div id="reviewModal" class="rvmodal" role="dialog" aria-modal="true" aria-labelledby="rvTitle">
+  <div class="rvsheet">
+    <h3 id="rvTitle">👩‍⚕️ ความเห็นแพทย์</h3>
+    <p class="rvsum" id="rvSum"></p>
+    <div class="rvrow">
+      <button type="button" class="btn rvaccept" id="rvAccept">👌 Accept</button>
+      <button type="button" class="btn rvsuggest" id="rvSuggest">⚠️ Suggest</button>
+    </div>
+    <div id="rvSuggestBox" hidden>
+      <textarea id="rvText" rows="3" placeholder="แพทย์พิมพ์ข้อเสนอแนะ..."></textarea>
+      <button type="button" class="btn" id="rvConfirm">ยืนยัน</button>
+    </div>
+    <div class="rvlinks"><button type="button" class="rvlink" id="rvClear">ล้างความเห็น</button><button type="button" class="rvlink" id="rvClose">ปิด</button></div>
+  </div>
+</div>
+
 <div id="lightbox">
   <button class="lbclose" id="lbClose">&times;</button>
   <button class="lbnav lbprev" id="lbPrev">‹</button>
@@ -644,7 +680,8 @@
       const has = v => { const t = String(v ?? '').trim(); return t && t !== '-'; };
       const nameLine = escapeHTML([doc ? 'พ.'+doc.first : '', has(c.surgery) ? c.surgery : ''].filter(Boolean).join(' — ') || `ห้อง ${c.room}`);
       const setOr = setOrText(c);
-      return `<div class="case ${c.notAdmitted ? 'noshow' : 'room'+escapeHTML(c.room)}" data-case="${c.id}">
+      const rv = c.review && c.review.status;
+      return `<div class="case ${c.notAdmitted ? 'noshow' : 'room'+escapeHTML(c.room)}${rv==='accept' ? ' rv-accept' : rv==='suggest' ? ' rv-suggest' : ''}" data-case="${c.id}">
         <div class="casehead">
           <p class="cname${c.notAdmitted ? ' notadmit' : ''}">${nameLine}</p>
           <button type="button" class="filenote${n ? '' : ' nofile'}" data-open-files="${c.id}">📎 ดูใบ Pre Operation</button>
@@ -658,9 +695,13 @@
         ${c.premed ? `<p><strong>Premed:</strong> ${escapeHTML(c.premed)}</p>` : ''}
         ${setOr ? `<p><strong>Set OR:</strong> ${escapeHTML(setOr)}</p>` : ''}
         ${c.note ? `<p><strong>Note:</strong> ${escapeHTML(c.note)}</p>` : ''}
+        ${rv==='suggest' && String(c.review.text||'').trim() ? `<p class="rvnote"><strong>⚠️ ข้อเสนอแนะแพทย์:</strong> ${escapeHTML(c.review.text)}</p>` : ''}
         <div class="caseactions">
-          <button class="smallbtn editbtn" data-edit="${c.id}">แก้ไข</button>
-          <button class="smallbtn delbtn" data-del="${c.id}">ลบ case</button>
+          <button type="button" class="smallbtn rvbtn" data-review="${c.id}" aria-label="ความเห็นแพทย์">👩‍⚕️${rv==='accept' ? '👌' : rv==='suggest' ? '⚠️' : ''}</button>
+          <span class="actgrp">
+            <button class="smallbtn editbtn" data-edit="${c.id}">แก้ไข</button>
+            <button class="smallbtn delbtn" data-del="${c.id}">ลบ case</button>
+          </span>
         </div>
       </div>`;
     };
@@ -673,11 +714,38 @@
     showScreen('#screenDay');
   }
   $('#backToCal').addEventListener('click', ()=>{ renderCalendar(); showScreen('#screenCalendar'); });
+  // ความเห็นแพทย์: Accept / Suggest
+  let reviewId = null;
+  function openReview(id){
+    const c = cases.find(x=>x.id===id); if(!c) return;
+    reviewId = id;
+    const doc = docById(c.doctorId);
+    const bits = [`ห้อง ${c.room}`, doc ? 'พ.'+doc.first : '', c.surgery, [c.gender, c.age!=='' && c.age!=null ? c.age+' ปี' : ''].filter(Boolean).join(' '), c.diagnosis ? 'Dx: '+c.diagnosis : ''].filter(x=>String(x||'').trim());
+    $('#rvSum').textContent = bits.join(' · ');
+    $('#rvText').value = c.review && c.review.status==='suggest' ? (c.review.text||'') : '';
+    $('#rvSuggestBox').hidden = !(c.review && c.review.status==='suggest');
+    $('#rvClear').style.visibility = c.review ? 'visible' : 'hidden';
+    $('#reviewModal').classList.add('open');
+  }
+  function closeReview(){ $('#reviewModal').classList.remove('open'); reviewId = null; }
+  function setReview(r){
+    const c = cases.find(x=>x.id===reviewId); if(!c){ closeReview(); return; }
+    if(r) c.review = r; else delete c.review;
+    saveCases(); closeReview(); openDay(activeDate);
+  }
+  $('#rvAccept').addEventListener('click', ()=> setReview({status:'accept', text:'', at:Date.now()}));
+  $('#rvSuggest').addEventListener('click', ()=>{ $('#rvSuggestBox').hidden = false; $('#rvText').focus(); });
+  $('#rvConfirm').addEventListener('click', ()=> setReview({status:'suggest', text:$('#rvText').value.trim(), at:Date.now()}));
+  $('#rvClear').addEventListener('click', ()=> setReview(null));
+  $('#rvClose').addEventListener('click', closeReview);
+  $('#reviewModal').addEventListener('click', e=>{ if(e.target.id==='reviewModal') closeReview(); });
   $('#caseList').addEventListener('click', e=>{
     const openId = e.target.getAttribute('data-open-files');
     const delId = e.target.getAttribute('data-del');
     const editId = e.target.getAttribute('data-edit');
-    if(openId) openFiles(openId);
+    const rvId = e.target.closest('[data-review]') && e.target.closest('[data-review]').getAttribute('data-review');
+    if(rvId) openReview(rvId);
+    else if(openId) openFiles(openId);
     else if(editId) openEdit(editId);
     else if(delId){
       if(confirm('ลบ case นี้หรือไม่?')){
@@ -1428,3 +1496,4 @@
 </script>
 </body>
 </html>
+
