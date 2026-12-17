@@ -88,6 +88,8 @@
   .roster{margin-top:22px;}
   .roster h2{font-size:16px;font-weight:700;margin:0 0 8px;}
   .rosterpick{display:flex;align-items:center;justify-content:center;min-height:180px;border:2px dashed var(--line);border-radius:12px;background:var(--panel);color:var(--ink-soft);font-size:14px;font-weight:600;cursor:pointer;}
+  .rosternote{display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:inherit;font:inherit;font-size:15px;line-height:1.5;resize:vertical;min-height:76px;}
+  .rosternote:focus{outline:2px solid var(--primary);outline-offset:1px;}
   .rosterimg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;cursor:pointer;}
   .rosteractions{display:flex;justify-content:flex-end;gap:6px;margin-top:8px;}
   .roster input{position:absolute;opacity:0;width:1px;height:1px;}
@@ -123,6 +125,10 @@
   .doclist{margin-bottom:16px;}
   .docrow{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-bottom:8px;font-size:13px;}
   .docrow .meta{color:var(--ink-soft);font-size:11.5px;}
+  .docrow .docname{flex:1;min-width:0;overflow-wrap:anywhere;}
+  .docbtns{display:flex;align-items:center;gap:6px;flex:none;margin-left:8px;}
+  .docmove{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--primary);font-size:15px;cursor:pointer;}
+  .docmove:disabled{opacity:.3;cursor:default;}
 
   .filesgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;}
   .filesgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer;}
@@ -286,11 +292,13 @@
       <h2>ตารางเวรแพทย์ในเวลาราชการ</h2>
       <input type="file" id="roster-in" accept="image/*" aria-label="อัปรูปตารางเวรแพทย์ในเวลาราชการ">
       <div class="rosterbody"></div>
+      <textarea class="rosternote" data-note="in" rows="3" placeholder="พิมพ์ข้อความใต้ตารางเวร (ทุกเครื่องเห็นเหมือนกัน)" aria-label="ข้อความใต้ตารางเวรแพทย์ในเวลาราชการ"></textarea>
     </div>
     <div class="roster" data-roster="out">
       <h2>ตารางเวรแพทย์นอกเวลาราชการ</h2>
       <input type="file" id="roster-out" accept="image/*" aria-label="อัปรูปตารางเวรแพทย์นอกเวลาราชการ">
       <div class="rosterbody"></div>
+      <textarea class="rosternote" data-note="out" rows="3" placeholder="พิมพ์ข้อความใต้ตารางเวร (ทุกเครื่องเห็นเหมือนกัน)" aria-label="ข้อความใต้ตารางเวรแพทย์นอกเวลาราชการ"></textarea>
     </div>
     <div class="calfoot" style="justify-content:space-between;"><button type="button" class="backbtn" id="cloudLogout">ออกจากระบบ</button><button class="backbtn" id="openDoctors">👤 แพทย์</button></div>
   </section>
@@ -617,7 +625,8 @@
       byDoc[k].items.push({surgery:c.surgery, notAdmitted:c.notAdmitted});
     });
     const ov = $('#overviewList');
-    ov.innerHTML = Object.keys(byDoc).length ? Object.keys(byDoc).map(id=>{
+    const docRank = id => id==='_none' ? 1e9 : doctors.findIndex(d=>d.id===id);
+    ov.innerHTML = Object.keys(byDoc).length ? Object.keys(byDoc).sort((a,b)=>docRank(a)-docRank(b)).map(id=>{
       const doc = id === '_none' ? null : docById(id);
       const info = byDoc[id];
       const lines = info.items.slice().sort((a,b)=> Number(!!a.notAdmitted)-Number(!!b.notAdmitted)).map(it=>`<div class="oper-line${it.notAdmitted?' notadmit':''}">${escapeHTML(String(it.surgery||'').trim() || '(ไม่ระบุ Operation)')}${it.notAdmitted?' - ผู้ป่วยไม่มา admit':''}</div>`).join('');
@@ -681,10 +690,14 @@
   });
 
   function renderDoctorList(){
-    $('#doclist').innerHTML = doctors.length ? doctors.map(d=>`
+    $('#doclist').innerHTML = doctors.length ? doctors.map((d,i)=>`
       <div class="docrow">
-        <div>พ.${escapeHTML(d.first)} ${escapeHTML(d.last)}<br><span class="meta">${escapeHTML(d.specialty)}</span></div>
-        <button class="smallbtn delbtn" data-deldoc="${d.id}">ลบ</button>
+        <div class="docname">พ.${escapeHTML(d.first)} ${escapeHTML(d.last)}<br><span class="meta">${escapeHTML(d.specialty)}</span></div>
+        <div class="docbtns">
+          <button type="button" class="docmove" data-movedoc="${d.id}" data-step="-1" aria-label="เลื่อนขึ้น"${i===0?' disabled':''}>▲</button>
+          <button type="button" class="docmove" data-movedoc="${d.id}" data-step="1" aria-label="เลื่อนลง"${i===doctors.length-1?' disabled':''}>▼</button>
+          <button class="smallbtn delbtn" data-deldoc="${d.id}">ลบ</button>
+        </div>
       </div>`).join('') : '<p class="empty">ยังไม่มีแพทย์ในระบบ</p>';
   }
   function refreshDoctorSelect(){
@@ -695,6 +708,15 @@
   $('#openDoctors').addEventListener('click', ()=>{ renderDoctorList(); showScreen('#screenDoctors'); });
   $('#backFromDoctors').addEventListener('click', ()=> showScreen('#screenCalendar'));
   $('#doclist').addEventListener('click', e=>{
+    const mv = e.target.getAttribute('data-movedoc');
+    if(mv){
+      const i = doctors.findIndex(d=>d.id===mv), j = i + Number(e.target.getAttribute('data-step'));
+      if(i<0 || j<0 || j>=doctors.length) return;
+      [doctors[i], doctors[j]] = [doctors[j], doctors[i]];
+      doctors.forEach((d,k)=>{ d.order = k; });
+      saveDoctors(); renderDoctorList(); refreshDoctorSelect();
+      return;
+    }
     const id = e.target.getAttribute('data-deldoc');
     if(id){
       if(confirm('ลบแพทย์คนนี้ออกจากระบบหรือไม่? (case เดิมของแพทย์นี้จะยังอยู่)')){
@@ -705,7 +727,7 @@
   });
   $('#doctorForm').addEventListener('submit', e=>{
     e.preventDefault();
-    doctors.push({id:newId('d'), first:$('#dFirst').value.trim(), last:$('#dLast').value.trim(), specialty:$('#dSpecialty').value.trim()});
+    doctors.push({id:newId('d'), order:doctors.length, first:$('#dFirst').value.trim(), last:$('#dLast').value.trim(), specialty:$('#dSpecialty').value.trim()});
     saveDoctors(); $('#doctorForm').reset(); renderDoctorList(); refreshDoctorSelect();
   });
 
@@ -1014,7 +1036,28 @@
   lbImgEl.addEventListener('pointercancel', endPtr);
   $('#lightbox').addEventListener('wheel', e=>{ e.preventDefault(); zoomAt(e.clientX, e.clientY, scale * Math.exp(-e.deltaY*0.0015)); }, {passive:false});
 
+  // ข้อความใต้ตารางเวร (ใช้ร่วมกันทุกเครื่อง ใครบันทึกทีหลังทับ)
+  let rosterNotes = {}, noteTimer = null;
+  function applyRosterNotes(){
+    document.querySelectorAll('.rosternote').forEach(t=>{
+      if(document.activeElement === t) return;          // กำลังพิมพ์อยู่ ไม่ทับ
+      const v = rosterNotes[t.dataset.note] || '';
+      if(t.value !== v) t.value = v;
+    });
+  }
+  function saveRosterNotes(){
+    clearTimeout(noteTimer);
+    const n = {};
+    document.querySelectorAll('.rosternote').forEach(t=>{ n[t.dataset.note] = t.value; });
+    rosterNotes = n;
+    push('or_settings', {rosterNotes: n});
+  }
+  document.querySelectorAll('.rosternote').forEach(t=>{
+    t.addEventListener('input', ()=>{ clearTimeout(noteTimer); noteTimer = setTimeout(saveRosterNotes, 700); });
+    t.addEventListener('blur', saveRosterNotes);
+  });
   function renderRosters(){
+    applyRosterNotes();
     document.querySelectorAll('.roster').forEach(el=>{
       const key = el.dataset.roster, item = rosterStore[key];
       el.querySelector('.rosterbody').innerHTML = item
@@ -1268,9 +1311,9 @@
   let histShared = {};
   const appliers = {
     or_cases: docs => { cases = Object.values(docs).sort((a,b)=>a.order-b.order); },
-    or_doctors: docs => { doctors = Object.values(docs).sort((a,b)=>String(a.id).localeCompare(String(b.id))); },
+    or_doctors: docs => { doctors = Object.values(docs).sort((a,b)=> (a.order ?? 1e15) - (b.order ?? 1e15) || String(a.id).localeCompare(String(b.id))); },
     or_oncall: docs => { oc.days = docs; },
-    or_settings: docs => { if(docs.names) oc.names = docs.names; histShared = docs.hist || {}; }
+    or_settings: docs => { if(docs.names) oc.names = docs.names; histShared = docs.hist || {}; rosterNotes = docs.rosterNotes || {}; }
   };
   function gate(message, {login=false, retry=false} = {}){
     $('#cloudGate').hidden = false; $('#cloudMsg').textContent = message;
