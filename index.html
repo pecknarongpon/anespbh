@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Anes PBH">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#1e4634">
+    <meta name="theme-color" content="#8199b0">
     <meta name="description" content="ระบบงานวิสัญญีพยาบาล โรงพยาบาลพิบูลมังสาหาร">
     <meta name="format-detection" content="telephone=no">
     <!-- ========================================================= -->
@@ -21,7 +21,7 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Kanit:wght@300;400;500;600&family=Quicksand:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
         body { font-family: 'Sarabun', sans-serif; }
@@ -38,8 +38,8 @@
             font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s ease;
             color: #64748b; background: transparent; border: none; font-family: 'Sarabun', sans-serif;
         }
-        .tab-btn.active-tab1 { background: #1e4634; color: #ffffff; box-shadow: 0 2px 6px rgba(30,70,52,0.3); }
-        .tab-btn.active-tab2 { background: #a8d5ba; color: #2c4a3b; box-shadow: 0 2px 6px rgba(168,213,186,0.4); }
+        .tab-btn.active-tab1 { background: #6f8aa3; color: #ffffff; box-shadow: 0 2px 6px rgba(111,138,163,0.4); }
+        .tab-btn.active-tab2 { background: #a8d5ba; color: #2d3142; box-shadow: 0 2px 6px rgba(168,213,186,0.4); }
 
         .page-section { display: none !important; }
         #setLPPage.visible { display: flex !important; }
@@ -56,13 +56,13 @@
             border-radius: 20px; box-shadow: 0 10px 25px rgba(168, 213, 186, 0.2);
             border: 2px solid var(--primary-color);
         }
-        #vacationPage h2 { text-align: center; color: #5c8d71; font-weight: 600; margin-bottom: 5px; }
-        #vacationPage .subtitle { text-align: center; color: #7f9b8c; font-size: 1.1rem; margin-bottom: 20px; }
+        #vacationPage h2 { text-align: center; color: #6f7fa3; font-weight: 600; margin-bottom: 5px; }
+        #vacationPage .subtitle { text-align: center; color: #8a94ad; font-size: 1.1rem; margin-bottom: 20px; }
         #vacationPage .header-controls {
             display: flex; justify-content: center; align-items: center; gap: 12px;
             margin-bottom: 20px; background-color: #f4faf6; padding: 15px; border-radius: 12px;
         }
-        #vacationPage .header-controls label { font-weight: 500; color: #5c8d71; }
+        #vacationPage .header-controls label { font-weight: 500; color: #6f7fa3; }
         #vacationPage .header-controls select {
             padding: 8px 15px; border-radius: 8px; border: 1px solid var(--primary-color);
             font-family: 'Kanit', sans-serif; font-size: 1rem; outline: none;
@@ -72,12 +72,12 @@
             background: #f9fbf9; border: 1px solid #d4e5d8; border-radius: 12px;
             padding: 15px; margin-bottom: 25px; text-align: center;
         }
-        #vacationPage .calendar-title { font-weight: 500; color: #5c8d71; margin-bottom: 10px; font-size: 1.05rem; }
+        #vacationPage .calendar-title { font-weight: 500; color: #6f7fa3; margin-bottom: 10px; font-size: 1.05rem; }
         #vacationPage .calendar-grid {
             display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
             max-width: 450px; margin: 0 auto 15px auto;
         }
-        #vacationPage .calendar-day-name { font-weight: 500; font-size: 0.85rem; color: #7f9b8c; padding: 5px 0; }
+        #vacationPage .calendar-day-name { font-weight: 500; font-size: 0.85rem; color: #8a94ad; padding: 5px 0; }
         #vacationPage .calendar-day {
             aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
             font-size: 0.9rem; border-radius: 50%; margin: auto; width: 32px; height: 32px;
@@ -92,7 +92,7 @@
             max-width: 500px; margin: 0 auto; text-align: left; font-size: 0.9rem;
             max-height: 150px; overflow-y: auto;
         }
-        #vacationPage .holiday-list-title { font-weight: 500; color: #5c8d71; margin-bottom: 4px; }
+        #vacationPage .holiday-list-title { font-weight: 500; color: #6f7fa3; margin-bottom: 4px; }
         #vacationPage .holiday-item { color: #666; line-height: 1.5; }
 
         #vacationPage table {
@@ -103,7 +103,7 @@
             padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--border-color);
             vertical-align: middle;
         }
-        #vacationPage th { background-color: var(--primary-color); color: #2c4a3b; font-weight: 500; text-align: center; }
+        #vacationPage th { background-color: var(--primary-color); color: #2d3142; font-weight: 500; text-align: center; }
         #vacationPage th:first-child { border-top-left-radius: 10px; }
         #vacationPage th:last-child { border-top-right-radius: 10px; }
         #vacationPage tbody tr:hover { background-color: #f9fbf9; }
@@ -155,17 +155,17 @@
             color: #3f7d5a; font-weight: 500; text-decoration: underline;
             text-underline-offset: 3px; cursor: pointer; display: inline-block;
         }
-        #vacationPage .info-link:hover { color: #1e4634; }
+        #vacationPage .info-link:hover { color: #6f8aa3; }
         #vacationPage .info-link:active { opacity: 0.7; }
 
         #vacationPage .footer-org { text-align: right; font-size: 0.9rem; color: #666; margin-top: 15px; font-weight: 300; }
         #vacationPage .action-bar { display: flex; justify-content: flex-end; margin-top: 15px; }
         #vacationPage .btn-save {
-            background-color: #1e4634; color: white; border: none; padding: 12px 32px; border-radius: 12px;
+            background-color: #6f8aa3; color: white; border: none; padding: 12px 32px; border-radius: 12px;
             font-family: 'Kanit', sans-serif; font-size: 1.05rem; font-weight: 500; cursor: pointer;
             box-shadow: 0 4px 10px rgba(30, 70, 52, 0.35); transition: background 0.2s, transform 0.1s;
         }
-        #vacationPage .btn-save:hover { background-color: #163426; }
+        #vacationPage .btn-save:hover { background-color: #5d7891; }
         #vacationPage .btn-save:active { transform: scale(0.97); }
         #vacationPage .btn-save:disabled {
             background-color: #cbd5e1; color: #94a3b8; box-shadow: none; cursor: not-allowed; transform: none;
@@ -180,14 +180,14 @@
             box-shadow: 0 10px 25px rgba(0,0,0,0.1); max-width: 350px; width: 90%;
             animation: fadeIn 0.2s ease-in-out;
         }
-        #vacationPage .modal-icon { font-size: 2.5rem; color: #5c8d71; margin-bottom: 10px; }
-        #vacationPage .modal-message { font-size: 1.05rem; color: #2c4a3b; margin-bottom: 20px; font-weight: 500; }
+        #vacationPage .modal-icon { font-size: 2.5rem; color: #6f7fa3; margin-bottom: 10px; }
+        #vacationPage .modal-message { font-size: 1.05rem; color: #2d3142; margin-bottom: 20px; font-weight: 500; }
         #vacationPage .modal-btn {
-            background-color: #1e4634; color: white; border: none; padding: 9px 24px; border-radius: 8px;
+            background-color: #6f8aa3; color: white; border: none; padding: 9px 24px; border-radius: 8px;
             font-family: 'Kanit', sans-serif; font-size: 0.95rem; font-weight: 500; cursor: pointer;
             box-shadow: 0 3px 8px rgba(30, 70, 52, 0.3);
         }
-        #vacationPage .modal-btn:hover { background-color: #163426; }
+        #vacationPage .modal-btn:hover { background-color: #5d7891; }
 
         /* Popup แจ้งเตือนวันหยุดซ้ำกัน */
         #vacationPage .dup-box {
@@ -198,14 +198,14 @@
         #vacationPage .dup-title { text-align: center; font-size: 1.1rem; font-weight: 600; margin-bottom: 12px; }
         #vacationPage .dup-title.warn { color: #b7791f; }
         #vacationPage .dup-title.block { color: #c5221f; }
-        #vacationPage .dup-title.info { color: #2c4a3b; }
+        #vacationPage .dup-title.info { color: #2d3142; }
         #vacationPage .dup-content { overflow-y: auto; flex: 1; margin-bottom: 16px; }
         #vacationPage .dup-day {
             border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
             background: #fafafa; font-size: 0.95rem; line-height: 1.6; color: #333;
         }
         #vacationPage .dup-day.is-block { background: #fff5f5; border-color: #fad2cf; }
-        #vacationPage .dup-day-head { font-weight: 600; color: #2c4a3b; }
+        #vacationPage .dup-day-head { font-weight: 600; color: #2d3142; }
         #vacationPage .dup-day.is-block .dup-day-head { color: #c5221f; }
         #vacationPage .dup-person { padding-left: 8px; }
         #vacationPage .dup-person .t-off { color: #137333; font-weight: 500; }
@@ -224,12 +224,12 @@
             box-shadow: 0 10px 25px rgba(0,0,0,0.15); max-width: 460px; width: 94%;
             max-height: 85vh; display: flex; flex-direction: column; animation: fadeIn 0.2s ease-in-out;
         }
-        #vacationPage .hist-sub { text-align: center; color: #7f9b8c; font-size: 0.85rem; margin-top: -6px; margin-bottom: 12px; }
+        #vacationPage .hist-sub { text-align: center; color: #8a94ad; font-size: 0.85rem; margin-top: -6px; margin-bottom: 12px; }
         #vacationPage .hist-entry {
             border-bottom: 1px dashed #d4e5d8; padding: 9px 2px; font-size: 0.95rem; line-height: 1.6; color: #333;
         }
         #vacationPage .hist-entry:last-child { border-bottom: none; }
-        #vacationPage .hist-date { font-weight: 600; color: #2c4a3b; }
+        #vacationPage .hist-date { font-weight: 600; color: #2d3142; }
         #vacationPage .hist-off { color: #137333; font-weight: 500; }
         #vacationPage .hist-vac { color: #c5221f; font-weight: 500; }
         #vacationPage .hist-conf { padding-left: 16px; color: #8a6d1c; font-size: 0.88rem; line-height: 1.5; }
@@ -263,23 +263,24 @@
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap');
 
 :root {
-    --font: 'IBM Plex Sans Thai', 'Sarabun', system-ui, sans-serif;
-    --canvas: #f1f6f3;
+    --font: 'Nunito', 'IBM Plex Sans Thai', 'Sarabun', system-ui, sans-serif;
+    --head: 'Quicksand', 'IBM Plex Sans Thai', 'Sarabun', sans-serif;
+    --canvas: #eef0f7;
     --card: #ffffff;
-    --ink: #0f2e24;
-    --ink-2: #4b645a;
-    --ink-3: #5c7167;
-    --line: #e1eae5;
-    --mint: #ddf3e8;
-    --mint-2: #edf8f2;
-    --jade: #08805f;
-    --jade-dark: #066b4f;
-    --jade-ring: rgba(8, 128, 95, .16);
+    --ink: #2d3142;
+    --ink-2: #5b6685;
+    --ink-3: #66718f;
+    --line: #dfe3ee;
+    --mint: #e3e8f3;
+    --mint-2: #eef1f8;
+    --jade: #6f8aa3;
+    --jade-dark: #5d7891;
+    --jade-ring: rgba(111,138,163,.22);
     --coral: #c93a3f;
     --coral-bg: #fde8e8;
     --amber: #8a5a00;
     --amber-bg: #fcf0cf;
-    --shadow-card: 0 1px 2px rgba(15, 46, 36, .04), 0 14px 34px -14px rgba(15, 46, 36, .12);
+    --shadow-card: 0 1px 2px rgba(158,170,200,.2), 0 14px 34px -14px rgba(158,170,200,.4);
 }
 
 /* ---------- พื้นฐาน ---------- */
@@ -630,6 +631,32 @@ html body.or-open #dbStatusBanner { display: none; }
 #vacLockForm input { width: 100%; box-sizing: border-box; padding: 12px; font-size: 16px; text-align: center; border: 1px solid var(--line); border-radius: 12px; }
 #vacLockForm #vacLockMsg { min-height: 1.5em; margin: 6px 0; color: var(--coral); font-size: .85rem; }
 #vacLockForm button { width: 100%; padding: 12px; border: 0; border-radius: 12px; background: var(--jade); color: #fff; font-weight: 600; cursor: pointer; }
+/* ===== Serenity style ===== */
+html body h1, html body h2, html body h3, html body .tab-btn { font-family: var(--head); }
+html body .tab-bar { background: var(--canvas); border: 0; border-radius: 999px; padding: 6px;
+  box-shadow: inset 3px 3px 8px rgba(158,170,200,.35), inset -3px -3px 8px rgba(255,255,255,.9); }
+html body .tab-btn { border-radius: 999px; color: #66718f; }
+html body .tab-bar::before { background: linear-gradient(135deg,#7d97ae,#a99fc4); box-shadow: 4px 4px 10px rgba(129,153,176,.45); border-radius: 999px; }
+html body .tab-bar:has(#tabBtn2.active-tab2)::before { background: linear-gradient(135deg,#8199b0,#a99fc4); }
+html body .tab-btn.active-tab1 { background: linear-gradient(135deg,#7d97ae,#9cb0c4); color:#fff; box-shadow: 4px 4px 10px rgba(129,153,176,.5); }
+html body .tab-btn.active-tab2 { background: linear-gradient(135deg,#8199b0,#a99fc4); color:#fff; box-shadow: 4px 4px 10px rgba(169,159,196,.5); }
+html body #setLPPage > div, html body #vacationPage .container, html body #vacLockForm { background: #f3f5fb; border: 0; border-radius: 28px;
+  box-shadow: 8px 8px 20px rgba(158,170,200,.4), -8px -8px 20px rgba(255,255,255,.9); }
+html body #vacationPage th { background: #dfe5f1; color: #2d3142; }
+html body #saveBtn, html body #vacLockForm button { background: linear-gradient(135deg,#7d97ae,#9cb0c4); box-shadow: 0 8px 18px -6px rgba(111,138,163,.65); border-radius: 999px; }
+html body #saveBtn:hover { background: linear-gradient(135deg,#6f8aa3,#8ea4ba); }
+html body .bg-\[\#6f8aa3\] { background: linear-gradient(135deg,#7d97ae,#9cb0c4); }
+html body .text-\[\#6f8aa3\] { color: #5d7891; }
+
+@keyframes pgRight { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: none; } }
+@keyframes pgLeft  { from { opacity: 0; transform: translateX(-48px); } to { opacity: 1; transform: none; } }
+@keyframes pgZoom  { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes pgUp    { from { opacity: 0; transform: translateY(54px); } to { opacity: 1; transform: none; } }
+.pg-right { animation: pgRight .45s cubic-bezier(.22,.8,.3,1) both; }
+.pg-left  { animation: pgLeft  .45s cubic-bezier(.22,.8,.3,1) both; }
+.pg-zoom  { animation: pgZoom  .42s cubic-bezier(.22,.8,.3,1) both; }
+.pg-up    { animation: pgUp    .45s cubic-bezier(.22,.8,.3,1) both; }
+@media (prefers-reduced-motion: reduce) { .pg-right, .pg-left, .pg-zoom, .pg-up { animation: none; } }
 </style>
 </head>
 
@@ -682,7 +709,7 @@ html body.or-open #dbStatusBanner { display: none; }
             <!-- Stock Set LP -->
             <div class="bg-emerald-50/50 border border-emerald-100 rounded-2xl p-4 mb-5 shadow-sm">
 
-                <h2 class="text-xs sm:text-sm font-bold text-[#1e4634] mb-3 flex items-center gap-2">
+                <h2 class="text-xs sm:text-sm font-bold text-[#6f8aa3] mb-3 flex items-center gap-2">
                     📦 ข้อมูล Stock Set LP ประจำวัน
                 </h2>
 
@@ -690,12 +717,12 @@ html body.or-open #dbStatusBanner { display: none; }
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">จำนวน Set LP ทั้งหมด</label>
                         <input type="number" id="totalStockInput" min="0" placeholder="ระบุทั้งหมด"
-                            class="w-full text-center border border-slate-200 bg-white rounded-xl py-2 px-2 focus:outline-none focus:ring-2 focus:ring-[#1e4634] text-slate-800 font-medium text-sm shadow-sm">
+                            class="w-full text-center border border-slate-200 bg-white rounded-xl py-2 px-2 focus:outline-none focus:ring-2 focus:ring-[#6f8aa3] text-slate-800 font-medium text-sm shadow-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">จำนวน Set LP วันนี้</label>
                         <input type="number" id="todayStockInput" min="0" placeholder="ระบุวันนี้"
-                            class="stock-calc-trigger w-full text-center border border-slate-200 bg-white rounded-xl py-2 px-2 focus:outline-none focus:ring-2 focus:ring-[#1e4634] text-slate-800 font-medium text-sm shadow-sm">
+                            class="stock-calc-trigger w-full text-center border border-slate-200 bg-white rounded-xl py-2 px-2 focus:outline-none focus:ring-2 focus:ring-[#6f8aa3] text-slate-800 font-medium text-sm shadow-sm">
                     </div>
                 </div>
 
@@ -713,7 +740,7 @@ html body.or-open #dbStatusBanner { display: none; }
             <div class="overflow-x-auto mb-5 rounded-2xl border border-slate-200">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-[#1e4634] text-white text-xs sm:text-sm tracking-wider">
+                        <tr class="bg-[#6f8aa3] text-white text-xs sm:text-sm tracking-wider">
                             <th class="py-3 px-3 font-semibold w-1/4">ห้อง</th>
                             <th class="py-3 px-2 font-semibold w-1/5 text-center">การใช้ Set LP</th>
                             <th class="py-3 px-2 font-semibold w-1/5 text-center">ทิ้งผ้า (ชิ้น)</th>
@@ -733,7 +760,7 @@ html body.or-open #dbStatusBanner { display: none; }
             </div>
 
             <!-- บันทึก -->
-            <button id="saveBtn" class="w-full bg-[#1e4634] hover:bg-[#163426] text-white font-semibold py-3.5 rounded-2xl shadow-md transition duration-200 text-sm sm:text-base flex justify-center items-center gap-2 mb-2">
+            <button id="saveBtn" class="w-full bg-[#6f8aa3] hover:bg-[#5d7891] text-white font-semibold py-3.5 rounded-2xl shadow-md transition duration-200 text-sm sm:text-base flex justify-center items-center gap-2 mb-2">
                 บันทึกข้อมูลวันนี้
             </button>
 
@@ -1046,6 +1073,7 @@ html body.or-open #dbStatusBanner { display: none; }
         const VAC_PASSWORD = '1216';
         let vacUnlocked = false;
 
+        let lastTab = 0;
         function switchTab(tabNum) {
 
             // ออกจากหน้าลาแล้วล็อกใหม่
@@ -1066,6 +1094,15 @@ html body.or-open #dbStatusBanner { display: none; }
 
             document.getElementById('vacPass').value = '';
             document.getElementById('vacLockMsg').textContent = '';
+
+            // เอฟเฟกต์เปลี่ยนหน้า (คละสไตล์: สไลด์ / ซูม / เลื่อนขึ้น)
+            if (tabNum !== lastTab) {
+                const dir = tabNum > lastTab ? 'pg-right' : 'pg-left';
+                const cls = tabNum === 1 ? 'pg-zoom' : (tabNum === 2 ? 'pg-up' : dir);
+                const el = document.querySelector('.page-section.visible');
+                if (el) { el.classList.remove('pg-right', 'pg-left', 'pg-zoom', 'pg-up'); void el.offsetWidth; el.classList.add(cls); }
+            }
+            lastTab = tabNum;
         }
 
         document.getElementById('vacLockForm').addEventListener('submit', e => {
@@ -1198,7 +1235,7 @@ html body.or-open #dbStatusBanner { display: none; }
                             placeholder=""
                             data-row="${index}"
                             data-type="setLP"
-                            class="data-input w-16 sm:w-20 text-center border border-slate-200 bg-slate-50/50 rounded-xl py-1.5 focus:outline-none focus:ring-2 focus:ring-[#1e4634] focus:bg-white text-slate-800 font-medium">
+                            class="data-input w-16 sm:w-20 text-center border border-slate-200 bg-slate-50/50 rounded-xl py-1.5 focus:outline-none focus:ring-2 focus:ring-[#6f8aa3] focus:bg-white text-slate-800 font-medium">
                     </td>
 
                     <td class="py-2 px-1 text-center">
@@ -1208,14 +1245,14 @@ html body.or-open #dbStatusBanner { display: none; }
                             placeholder=""
                             data-row="${index}"
                             data-type="cloth"
-                            class="data-input w-16 sm:w-20 text-center border border-slate-200 bg-slate-50/50 rounded-xl py-1.5 focus:outline-none focus:ring-2 focus:ring-[#1e4634] focus:bg-white text-slate-800 font-medium">
+                            class="data-input w-16 sm:w-20 text-center border border-slate-200 bg-slate-50/50 rounded-xl py-1.5 focus:outline-none focus:ring-2 focus:ring-[#6f8aa3] focus:bg-white text-slate-800 font-medium">
                     </td>
 
                     <td class="py-2 px-2 text-center">
                         <select
                             data-row="${index}"
                             data-type="recorder"
-                            class="recorder-select w-full text-xs sm:text-sm border border-slate-200 bg-slate-50/50 rounded-xl py-1.5 px-1 focus:outline-none focus:ring-2 focus:ring-[#1e4634] focus:bg-white text-slate-700">
+                            class="recorder-select w-full text-xs sm:text-sm border border-slate-200 bg-slate-50/50 rounded-xl py-1.5 px-1 focus:outline-none focus:ring-2 focus:ring-[#6f8aa3] focus:bg-white text-slate-700">
 
                             <option value=""></option>
 
@@ -1600,6 +1637,30 @@ html body.or-open #dbStatusBanner { display: none; }
             "2027-08-12": "12 ส.ค. : วันแม่แห่งชาติ"
         };
 
+        // วันหยุดที่ตรงวันเดิมทุกปี ใช้ได้ทุกปีโดยไม่ต้องแก้โค้ด
+        // (วันหยุดชดเชย และวันตามจันทรคติ เช่น มาฆบูชา วิสาขบูชา อาสาฬหบูชา เข้าพรรษา ใส่เพิ่มในรายการด้านบนได้)
+        const fixedHolidays = {
+            "01-01": "1 ม.ค. : วันขึ้นปีใหม่",
+            "04-06": "6 เม.ย. : วันจักรี",
+            "04-13": "13 เม.ย. : วันสงกรานต์",
+            "04-14": "14 เม.ย. : วันสงกรานต์",
+            "04-15": "15 เม.ย. : วันสงกรานต์",
+            "05-01": "1 พ.ค. : วันแรงงานแห่งชาติ",
+            "05-04": "4 พ.ค. : วันฉัตรมงคล",
+            "06-03": "3 มิ.ย. : วันเฉลิมพระชนมพรรษา สมเด็จพระนางเจ้าฯ พระบรมราชินี",
+            "07-28": "28 ก.ค. : วันเฉลิมพระชนมพรรษา ร.10",
+            "08-12": "12 ส.ค. : วันแม่แห่งชาติ",
+            "10-13": "13 ต.ค. : วันคล้ายวันสวรรคต ร.9",
+            "10-23": "23 ต.ค. : วันปิยมหาราช",
+            "12-05": "5 ธ.ค. : วันพ่อแห่งชาติ",
+            "12-10": "10 ธ.ค. : วันรัฐธรรมนูญ",
+            "12-31": "31 ธ.ค. : วันสิ้นปี"
+        };
+
+        function holidayOf(dateKey) {
+            return thaiHolidays[dateKey] || fixedHolidays[dateKey.slice(5)] || '';
+        }
+
         const thaiMonths = [
             "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
             "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"
@@ -1853,13 +1914,13 @@ html body.or-open #dbStatusBanner { display: none; }
                 if (
                     currentDayOfWeek === 0 ||
                     currentDayOfWeek === 6 ||
-                    thaiHolidays[dateKey]
+                    holidayOf(dateKey)
                 ) {
 
                     dayCell.classList.add('holiday');
 
-                    if (thaiHolidays[dateKey]) {
-                        holidayMessages.push(thaiHolidays[dateKey]);
+                    if (holidayOf(dateKey)) {
+                        holidayMessages.push(holidayOf(dateKey));
                     }
                 }
 
