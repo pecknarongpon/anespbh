@@ -341,6 +341,20 @@
   .dockbar .fab{order:2;flex:none;}
   /* ปฏิทิน: มุมเล็กน้อย */
   .cell{border-radius:4px;}
+
+  .submitrow{display:flex;gap:10px;align-items:stretch;}
+  .submitrow .btn{width:auto;flex:1;}
+  .submitrow .btn2{flex:0 0 auto;padding:0 16px;}
+  .btn2{background:#fff;color:var(--primary);border:3px solid var(--primary);box-shadow:3px 4px 0 var(--line);font-weight:700;}
+  .btn2.on{background:var(--primary-soft);}
+  .copymodal{position:fixed;inset:0;z-index:70;background:rgba(47,52,55,.45);display:flex;align-items:center;justify-content:center;padding:20px;}
+  .copymodal[hidden]{display:none;}
+  .copybox{background:#fff;border:3px solid var(--line);border-radius:26px;box-shadow:6px 8px 0 var(--line);padding:20px;width:100%;max-width:330px;animation:tZoomIn .25s ease backwards;}
+  .copytitle{margin:0 0 12px;font-weight:700;font-size:16px;}
+  .copyrow{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:16px;}
+  .copyrow input{width:80px;text-align:center;font-size:18px;padding:8px;border:3px solid var(--line);border-radius:16px;background:#fff;color:inherit;}
+  .copyacts{display:flex;flex-direction:column;gap:10px;}
+  .copyacts .btn{width:100%;}
 </style>
 </head>
 <body>
@@ -457,8 +471,21 @@
       <div class="field"><label for="fFiles">แนบรูปภาพ (เลือกได้หลายไฟล์)</label><input type="file" id="fFiles" multiple accept="image/*,.pdf">
         <span id="fileEditNote" style="display:none;font-size:11px;color:var(--ink-soft);">เลือกไฟล์ใหม่เพื่อแทนที่ไฟล์เดิม หรือเว้นว่างไว้เพื่อคงไฟล์เดิม</span>
       </div>
-      <button type="submit" class="btn" id="caseSubmitBtn">บันทึก case</button>
+      <div class="submitrow">
+        <button type="button" class="btn btn2" id="copyCaseBtn">📋 คัดลอก case</button>
+        <button type="submit" class="btn" id="caseSubmitBtn">บันทึก case</button>
+      </div>
     </form>
+    <div id="copyModal" class="copymodal" hidden>
+      <div class="copybox" role="dialog" aria-label="คัดลอก case">
+        <p class="copytitle">ทำรายงาน Operation ซ้ำ</p>
+        <div class="copyrow"><span>จำนวน</span><input type="number" id="copyN" min="1" max="30" inputmode="numeric" value="2"><span>Case</span></div>
+        <div class="copyacts">
+          <button type="button" class="btn" id="copyOk">ตกลง</button>
+          <button type="button" class="btn btn2" id="copyCancel">ยกเลิกคัดลอก case</button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="screen" id="screenOncall">
@@ -948,6 +975,8 @@
     $('#fileEditNote').style.display = 'none';
     $('#caseSubmitBtn').textContent = 'บันทึก case';
     $('#toggleNotAdmit').style.display = 'none';
+    $('#copyCaseBtn').style.display = '';
+    setCopyCount(1);
     showScreen('#screenAdd');
   }
   function openEdit(caseId){
@@ -961,6 +990,8 @@
     fillCaseForm(c);
     $('#fileEditNote').style.display = 'block';
     $('#caseSubmitBtn').textContent = 'บันทึกการแก้ไข';
+    $('#copyCaseBtn').style.display = 'none';
+    copyCount = 1;
     $('#toggleNotAdmit').style.display = 'inline-block';
     setToggleButtonUI();
     showScreen('#screenAdd');
@@ -985,6 +1016,21 @@
   $('#caseForm').addEventListener('focusin', e=>{ if(e.target.matches('[list]')) fillSuggestions(); });
   $('#openAdd').addEventListener('click', openAddForm);
   $('#backFromAdd').addEventListener('click', ()=> showScreen('#screenDay'));
+  // ---- คัดลอก case (ทำซ้ำ N ครั้งด้วยข้อมูลเดียวกัน) ----
+  let copyCount = 1;
+  function setCopyCount(n){
+    copyCount = Math.max(1, Math.min(30, Math.floor(n)||1));
+    const b = $('#copyCaseBtn');
+    b.textContent = copyCount > 1 ? `📋 คัดลอก ×${copyCount}` : '📋 คัดลอก case';
+    b.classList.toggle('on', copyCount > 1);
+    $('#caseSubmitBtn').textContent = editingCaseId ? 'บันทึกการแก้ไข' : (copyCount > 1 ? `บันทึก ${copyCount} case` : 'บันทึก case');
+  }
+  $('#copyCaseBtn').addEventListener('click', ()=>{ $('#copyN').value = copyCount > 1 ? copyCount : 2; $('#copyModal').hidden = false; setTimeout(()=>$('#copyN').select(),50); });
+  $('#copyOk').addEventListener('click', ()=>{ setCopyCount(Number($('#copyN').value)); $('#copyModal').hidden = true; });
+  $('#copyCancel').addEventListener('click', ()=>{ setCopyCount(1); $('#copyModal').hidden = true; });
+  $('#copyModal').addEventListener('click', e=>{ if(e.target.id==='copyModal') $('#copyModal').hidden = true; });
+  $('#copyN').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#copyOk').click(); } });
+
   $('#caseForm').addEventListener('submit', e=>{
     e.preventDefault();
     rememberInputs();
@@ -998,13 +1044,16 @@
         if(files.length){ setCaseFiles(c.id, files); c.fileCount = files.length; }
       }
     } else {
-      const id = newId('c');
-      const entry = { id, date: activeDate, ...readCaseForm(), notAdmitted:false };
-      if(files.length){ setCaseFiles(id, files); entry.fileCount = files.length; }
-      cases.push(entry);
+      const data = readCaseForm();
+      for(let k=0; k<copyCount; k++){
+        const id = newId('c');
+        const entry = { id, date: activeDate, ...data, notAdmitted:false };
+        if(files.length){ setCaseFiles(id, files); entry.fileCount = files.length; }
+        cases.push(entry);
+      }
     }
     saveCases();
-    editingCaseId = null;
+    editingCaseId = null; setCopyCount(1);
     openDay(activeDate);
   });
 
