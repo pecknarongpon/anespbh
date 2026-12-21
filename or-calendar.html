@@ -10,22 +10,22 @@
 <style>
   :root{
     box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
-    --primary:#6f8aa3;--primary-soft:#e3e8f3;--ink:#2d3142;--ink-soft:#66718f;--on-primary:#ffffff;--band:#8199b0;
-    --sh-out:6px 6px 16px rgba(158,170,200,.38),-6px -6px 16px rgba(255,255,255,.9);--sh-sm:3px 3px 9px rgba(158,170,200,.34),-3px -3px 9px rgba(255,255,255,.85);--grad:linear-gradient(135deg,#7d97ae,#9cb0c4);--grad2:linear-gradient(135deg,#8199b0,#a99fc4);
-    --bg:#eef0f7;--panel:#f3f5fb;--line:#e1e5f1;--red:#dc2626;--red-soft:#fde8e8;--warn:#b3541e;
-    --room1:#f2f8fe;--room2:#f2faf3;--room3:#fffbee;--room4:#f8f4fd;--room1-line:#3d6f9e;--room2-line:#3f7d4c;--room3-line:#a07f1f;--room4-line:#73569e;--doc-bg:#f6f7f8;--doc-line:#5f6670;--noshow-line:#f4a3a3;
+    --primary:#f0944f;--primary-soft:#fde8d7;--ink:#2f3437;--ink-soft:#6b6f73;--on-primary:#ffffff;--band:#f0944f;
+    --sh-out:5px 7px 0 #fbe3d3;--sh-sm:3px 4px 0 #fbe3d3;--grad:linear-gradient(180deg,#f3a064,#f0944f);--grad2:linear-gradient(135deg,#f0944f,#f4a261 60%,#f2b27a);--edge:#d9803c;
+    --bg:#fdf6f0;--panel:#ffffff;--line:#fbdcc6;--red:#dc2626;--red-soft:#fde8e8;--warn:#b3541e;
+    --room1:#eef6fe;--room2:#eefaf1;--room3:#fff9e6;--room4:#f6f0fd;--room1-line:#3d6f9e;--room2-line:#3f7d4c;--room3-line:#a07f1f;--room4-line:#73569e;--doc-bg:#f7f3ef;--doc-line:#8a8178;--noshow-line:#f4a3a3;
   }
   :root:not([data-theme="light"]){@media (prefers-color-scheme:dark){
-    --primary:#9db4ca;--primary-soft:#2a3248;--ink:#e8eaf3;--ink-soft:#a3adc8;--on-primary:#1b2233;--band:#3b4663;
-    --sh-out:6px 6px 14px rgba(0,0,0,.45),-4px -4px 12px rgba(255,255,255,.04);--sh-sm:3px 3px 8px rgba(0,0,0,.4),-2px -2px 7px rgba(255,255,255,.04);--grad:linear-gradient(135deg,#8fa7be,#a9bbcd);--grad2:linear-gradient(135deg,#55648a,#7a6f9e);
-    --bg:#1a1d2a;--panel:#222638;--line:#343a52;--red:#ff6b6b;--red-soft:#3a1414;--warn:#e69a5c;
-    --room1:#162334;--room2:#16271f;--room3:#29261a;--room4:#221d33;--room1-line:#6f9fcf;--room2-line:#6fae7d;--room3-line:#c2a552;--room4-line:#a58bd0;--doc-bg:#1a202c;--doc-line:#8b93a1;--noshow-line:#a85a5a;
+    --primary:#f4a261;--primary-soft:#4a3326;--ink:#fbefe6;--ink-soft:#c9b6a8;--on-primary:#2a1a10;--band:#c9702f;
+    --sh-out:5px 7px 0 #1d1511;--sh-sm:3px 4px 0 #1d1511;--grad:linear-gradient(180deg,#f6ad72,#f4a261);--grad2:linear-gradient(135deg,#c9702f,#d98545);--edge:#b9692a;
+    --bg:#2a211c;--panel:#382d26;--line:#5a463a;--red:#ff6b6b;--red-soft:#3a1414;--warn:#e69a5c;
+    --room1:#223042;--room2:#1f3326;--room3:#383220;--room4:#2d2640;--room1-line:#6f9fcf;--room2-line:#6fae7d;--room3-line:#c2a552;--room4-line:#a58bd0;--doc-bg:#2f2621;--doc-line:#a89a8e;--noshow-line:#a85a5a;
   }}
   :root[data-theme="dark"]{
-    --primary:#9db4ca;--primary-soft:#2a3248;--ink:#e8eaf3;--ink-soft:#a3adc8;--on-primary:#1b2233;--band:#3b4663;
-    --sh-out:6px 6px 14px rgba(0,0,0,.45),-4px -4px 12px rgba(255,255,255,.04);--sh-sm:3px 3px 8px rgba(0,0,0,.4),-2px -2px 7px rgba(255,255,255,.04);--grad:linear-gradient(135deg,#8fa7be,#a9bbcd);--grad2:linear-gradient(135deg,#55648a,#7a6f9e);
-    --bg:#1a1d2a;--panel:#222638;--line:#343a52;--red:#ff6b6b;--red-soft:#3a1414;--warn:#e69a5c;
-    --room1:#162334;--room2:#16271f;--room3:#29261a;--room4:#221d33;--room1-line:#6f9fcf;--room2-line:#6fae7d;--room3-line:#c2a552;--room4-line:#a58bd0;--doc-bg:#1a202c;--doc-line:#8b93a1;--noshow-line:#a85a5a;
+    --primary:#f4a261;--primary-soft:#4a3326;--ink:#fbefe6;--ink-soft:#c9b6a8;--on-primary:#2a1a10;--band:#c9702f;
+    --sh-out:5px 7px 0 #1d1511;--sh-sm:3px 4px 0 #1d1511;--grad:linear-gradient(180deg,#f6ad72,#f4a261);--grad2:linear-gradient(135deg,#c9702f,#d98545);--edge:#b9692a;
+    --bg:#2a211c;--panel:#382d26;--line:#5a463a;--red:#ff6b6b;--red-soft:#3a1414;--warn:#e69a5c;
+    --room1:#223042;--room2:#1f3326;--room3:#383220;--room4:#2d2640;--room1-line:#6f9fcf;--room2-line:#6fae7d;--room3-line:#c2a552;--room4-line:#a58bd0;--doc-bg:#2f2621;--doc-line:#a89a8e;--noshow-line:#a85a5a;
   }
   html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%;}
   *{box-sizing:border-box;}
@@ -283,26 +283,36 @@
   #cloudForm label{display:block;margin:8px 0;font-weight:600;}
   #cloudForm input{width:100%;min-height:48px;font-size:16px;text-align:center;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);margin-bottom:10px;}
 
-  /* ===== Serenity style: soft neumorphic, pastel blue-lavender ===== */
-  h1,h2,h3,.daytitle,.cal-head h2,.oname,.appheader{font-family:'Quicksand','IBM Plex Sans Thai Looped',sans-serif;}
-  .cell,.case,.overview,.docrow,.reportbox,.ocbox,.filechip2{border-color:transparent;box-shadow:var(--sh-sm);}
-  .cell{border-radius:14px;}
-  .cell.blank{box-shadow:none;}
-  .cell:hover{box-shadow:var(--sh-out);}
-  .cell.today{box-shadow:0 0 0 2px var(--red),var(--sh-sm);}
-  .case{border-radius:20px;padding:15px 16px;box-shadow:var(--sh-out);}
-  .overview,.ocbox,.reportbox{border-radius:20px;}
-  .backbtn,.cal-head button,.docmove{border-color:transparent;box-shadow:var(--sh-sm);border-radius:999px;}
-  .backbtn{padding:9px 16px;}
+  /* ===== Claymorphism + block style (PawSpa look) ===== */
+  h1,h2,h3,.daytitle,.cal-head h2,.oname,.appheader,button{font-family:'Quicksand','Nunito','IBM Plex Sans Thai Looped',sans-serif;}
+  .daytitle,.listtitle{font-weight:700;}
+  .cell,.case,.overview,.docrow,.reportbox,.ocbox,.filechip2{border:3px solid var(--line);box-shadow:var(--sh-sm);}
+  .case{border-width:3px;border-radius:26px;padding:16px 17px;box-shadow:var(--sh-out);}
+  .overview,.ocbox,.reportbox{border-radius:26px;box-shadow:var(--sh-out);}
+  .docrow{border-radius:20px;}
+  .cell{border-radius:4px;box-shadow:none;border-width:2px;}
+  .cell:hover{border-color:var(--primary);}
+  .cell.blank{border-color:transparent;background:transparent;}
+  .cell.today{border:3px solid var(--red);}
+  .backbtn,.cal-head button,.docmove{background:#fff;color:var(--primary);border:3px solid var(--primary);box-shadow:3px 4px 0 var(--line);border-radius:999px;font-weight:700;}
+  .backbtn{padding:8px 16px;}
   .cal-head button{border-radius:50%;}
-  .backbtn:active,.cal-head button:active,.smallbtn:active{box-shadow:inset 2px 2px 6px rgba(158,170,200,.4),inset -2px -2px 6px rgba(255,255,255,.8);}
-  .addbtn,.fab{background:var(--grad);border-radius:999px;box-shadow:0 8px 18px -6px rgba(111,138,163,.65);}
-  .appheader{background:var(--grad2);border-radius:0 0 30px 30px;box-shadow:0 10px 24px -12px rgba(129,153,176,.7);}
-  .rosterimg,.rosternote{border-color:transparent;box-shadow:var(--sh-sm);}
-  .rosternote{background:var(--panel);}
-  .fabicon{border-color:transparent;box-shadow:var(--sh-out);}
-  .ftile img{box-shadow:var(--sh-sm);border-color:transparent;}
+  .backbtn:active,.cal-head button:active,.smallbtn:active,.addbtn:active,.fab:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line);}
+  .addbtn,.fab{background:var(--grad);color:#fff;border:0;border-radius:999px;font-weight:700;
+    box-shadow:inset 0 -5px 0 var(--edge),3px 6px 0 var(--line);padding:12px 20px;}
+  .fab:active,.addbtn:active{box-shadow:inset 0 -2px 0 var(--edge),0 1px 0 var(--line);}
+  .appheader{background:var(--grad2);border-radius:0 0 34px 34px;box-shadow:inset 0 -6px 0 rgba(150,70,10,.18),0 8px 0 var(--line);}
+  .rosterimg,.rosternote{border:3px solid var(--line);box-shadow:var(--sh-sm);border-radius:20px;}
+  .rosternote{background:#fff;}
+  .rosternote:focus{outline:none;border-color:var(--primary);}
+  .fabicon{background:#fff;border:3px solid var(--line);box-shadow:var(--sh-sm);}
+  .ftile img{box-shadow:var(--sh-sm);border:3px solid var(--line);border-radius:16px;}
+  .smallbtn{border-width:2px;font-weight:700;}
   input,select,textarea{font-family:inherit;}
+  .case .smallbtn,.rosteractions .smallbtn{background:#fff;border:3px solid;box-shadow:2px 3px 0 var(--line);}
+  .pill{font-weight:700;}
+  .dockbar{background:var(--bg);box-shadow:0 -4px 0 var(--line);}
+  .case .rvbtn{border-color:var(--primary);}
 
   /* ===== page transitions (mixed styles) ===== */
   @keyframes tFromRight{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
@@ -311,15 +321,26 @@
   @keyframes tDown{from{opacity:0;transform:translateY(-34px)}to{opacity:1;transform:none}}
   @keyframes tZoomIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
   @keyframes tZoomOut{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}
-  .screen.a-right{animation:tFromRight .42s cubic-bezier(.22,.8,.3,1) both}
-  .screen.a-left{animation:tFromLeft .42s cubic-bezier(.22,.8,.3,1) both}
-  .screen.a-up{animation:tUp .45s cubic-bezier(.22,.8,.3,1) both}
-  .screen.a-down{animation:tDown .38s cubic-bezier(.22,.8,.3,1) both}
-  .screen.a-zin{animation:tZoomIn .4s cubic-bezier(.22,.8,.3,1) both}
-  .screen.a-zout{animation:tZoomOut .4s cubic-bezier(.22,.8,.3,1) both}
+  .screen.a-right{animation:tFromRight .42s cubic-bezier(.22,.8,.3,1) backwards}
+  .screen.a-left{animation:tFromLeft .42s cubic-bezier(.22,.8,.3,1) backwards}
+  .screen.a-up{animation:tUp .45s cubic-bezier(.22,.8,.3,1) backwards}
+  .screen.a-down{animation:tDown .38s cubic-bezier(.22,.8,.3,1) backwards}
+  .screen.a-zin{animation:tZoomIn .4s cubic-bezier(.22,.8,.3,1) backwards}
+  .screen.a-zout{animation:tZoomOut .4s cubic-bezier(.22,.8,.3,1) backwards}
   #lightbox.open{animation:tZoomIn .3s ease both}
   #reviewModal.open>*{animation:tUp .35s cubic-bezier(.22,.8,.3,1) both}
   @media (prefers-reduced-motion:reduce){.screen[class*="a-"],#lightbox.open{animation:none}}
+
+  /* dock: ปุ่มส่งข้อมูล / ✏️ อยู่แถบล่างเสมอ ไม่ทับเนื้อหา */
+  .wrap{padding-bottom:120px;}
+  .dockbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 -4px 0 var(--line);}
+  .dockbar::before{content:"";flex:1;order:1;}
+  .dockbar .fab,.dockbar .fabicon{position:static;margin:0;}
+  .dockbar .fabicon{order:0;flex:none;}
+  .dockbar .fab{order:2;flex:none;}
+  /* ปฏิทิน: มุมเล็กน้อย */
+  .cell{border-radius:4px;}
 </style>
 </head>
 <body>
@@ -380,7 +401,7 @@
     <div id="overviewList"></div>
     <h3 class="listtitle">รายละเอียด case</h3>
     <div id="caseList"></div>
-    <button class="fab" id="sendBtn">📤 ส่งข้อมูล</button>
+    <div class="dockbar"><button class="fab" id="sendBtn">📤 ส่งข้อมูล</button></div>
   </section>
 
   <section class="screen" id="screenAdd">
@@ -478,8 +499,8 @@
       </div>
     </form>
     <div id="ocList"></div>
-    <button type="button" class="fabicon" id="ocNamesBtn" aria-label="แก้ไข / เพิ่มรายชื่อแพทย์" title="แก้ไข / เพิ่มรายชื่อแพทย์">✏️</button>
-    <button class="fab" id="ocSend">📤 ส่งข้อมูล</button>
+    <div class="dockbar"><button type="button" class="fabicon" id="ocNamesBtn" aria-label="แก้ไข / เพิ่มรายชื่อแพทย์" title="แก้ไข / เพิ่มรายชื่อแพทย์">✏️</button>
+    <button class="fab" id="ocSend">📤 ส่งข้อมูล</button></div>
   </section>
 
   <section class="screen" id="screenDoctors">
