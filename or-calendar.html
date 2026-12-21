@@ -88,7 +88,7 @@
   .roster{margin-top:22px;}
   .roster h2{font-size:16px;font-weight:700;margin:0 0 8px;}
   .rosterpick{display:flex;align-items:center;justify-content:center;min-height:180px;border:2px dashed var(--line);border-radius:12px;background:var(--panel);color:var(--ink-soft);font-size:14px;font-weight:600;cursor:pointer;}
-  .rosternote{display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:inherit;font:inherit;font-size:15px;line-height:1.5;resize:vertical;min-height:76px;}
+  .rosternote{display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:inherit;font:inherit;font-size:15px;line-height:1.5;resize:none;overflow:hidden;min-height:0;height:auto;}
   .rosternote:focus{outline:2px solid var(--primary);outline-offset:1px;}
   .rosterimg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;cursor:pointer;}
   .rosteractions{display:flex;justify-content:flex-end;gap:6px;margin-top:8px;}
@@ -132,6 +132,13 @@
 
   .filesgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;}
   .filesgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer;}
+  .ftile{position:relative;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+  .ftile img{pointer-events:auto;-webkit-user-drag:none;}
+  .ftile .fdel{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:14px;line-height:26px;padding:0;cursor:pointer;z-index:2;}
+  .ftile.dragging{opacity:.9;z-index:50;box-shadow:0 8px 22px rgba(0,0,0,.35);transform:scale(1.06);}
+  .ftile.over{outline:3px dashed var(--primary);outline-offset:2px;border-radius:8px;}
+  .fhint{font-size:12px;opacity:.7;margin:0 0 10px;}
+  .faddrow{margin-top:14px;}
   .filechip2{display:block;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;text-align:center;font-size:12px;}
 
   #lightbox{display:none;position:fixed;inset:0;background:rgba(5,8,15,.92);z-index:60;align-items:center;justify-content:center;overflow:hidden;touch-action:none;}
@@ -312,13 +319,13 @@
       <h2>ตารางเวรแพทย์ในเวลาราชการ</h2>
       <input type="file" id="roster-in" accept="image/*" aria-label="อัปรูปตารางเวรแพทย์ในเวลาราชการ">
       <div class="rosterbody"></div>
-      <textarea class="rosternote" data-note="in" rows="3" placeholder="พิมพ์ข้อความใต้ตารางเวร (ทุกเครื่องเห็นเหมือนกัน)" aria-label="ข้อความใต้ตารางเวรแพทย์ในเวลาราชการ"></textarea>
+      <textarea class="rosternote" data-note="in" rows="1" placeholder="พิมพ์ข้อความใต้ตารางเวร (ทุกเครื่องเห็นเหมือนกัน)" aria-label="ข้อความใต้ตารางเวรแพทย์ในเวลาราชการ"></textarea>
     </div>
     <div class="roster" data-roster="out">
       <h2>ตารางเวรแพทย์นอกเวลาราชการ</h2>
       <input type="file" id="roster-out" accept="image/*" aria-label="อัปรูปตารางเวรแพทย์นอกเวลาราชการ">
       <div class="rosterbody"></div>
-      <textarea class="rosternote" data-note="out" rows="3" placeholder="พิมพ์ข้อความใต้ตารางเวร (ทุกเครื่องเห็นเหมือนกัน)" aria-label="ข้อความใต้ตารางเวรแพทย์นอกเวลาราชการ"></textarea>
+      <textarea class="rosternote" data-note="out" rows="1" placeholder="พิมพ์ข้อความใต้ตารางเวร (ทุกเครื่องเห็นเหมือนกัน)" aria-label="ข้อความใต้ตารางเวรแพทย์นอกเวลาราชการ"></textarea>
     </div>
     <div class="calfoot" style="justify-content:space-between;"><button type="button" class="backbtn" id="cloudLogout">ออกจากระบบ</button><button class="backbtn" id="openDoctors">👤 แพทย์</button></div>
   </section>
@@ -452,7 +459,9 @@
   <section class="screen" id="screenFiles">
     <div class="topbar"><button class="backbtn" id="backFromFiles">‹ กลับ</button></div>
     <h2 class="daytitle" id="filesTitle">ไฟล์แนบ</h2>
+    <p class="fhint" id="filesHint">กดค้างที่รูปแล้วลากไปวางบนรูปที่ต้องการ เพื่อสลับ/ย้ายลำดับ · กด ✕ เพื่อลบรูป</p>
     <div class="filesgrid" id="filesGrid"></div>
+    <div class="faddrow"><label class="smallbtn editbtn" for="filesAdd">＋ เพิ่มรูป</label><input type="file" id="filesAdd" accept="image/*,application/pdf" multiple hidden></div>
   </section>
 
   <section class="screen" id="screenReport">
@@ -523,7 +532,7 @@
   let editingCaseId = null, editingBase = null;   // editingBase = สำเนา case ตอนเปิดแก้ไข ใช้สร้างกลับถ้าอีกเครื่องลบไปก่อน
   const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
   let formNotAdmitted = false;
-  const fileStore = {};
+  const fileStore = {}; const pendingWrites = {};
 
   /* เก็บรูป/ไฟล์ในเครื่อง (IndexedDB) ให้ยังอยู่หลังปิดหน้า */
   const rosterStore = {};
@@ -563,7 +572,8 @@
   function setCaseFiles(id, fileList){
     const list = Array.from(fileList);
     fileStore[id] = list.map(toItem);
-    dbWrite('case:'+id, list.map(f=>({name:f.name, type:f.type, blob:f}))).catch(warnNotSaved);
+    const pr = dbWrite('case:'+id, list.map(f=>({name:f.name, type:f.type, blob:f}))).catch(warnNotSaved);
+    pendingWrites[id] = pr; pr.then(()=>{ if(pendingWrites[id]===pr) delete pendingWrites[id]; });
   }
   function removeCaseFiles(id){ delete fileStore[id]; dbWrite('case:'+id, null).catch(()=>{}); }
   function nowDate(){ return new Date(); }
@@ -995,36 +1005,121 @@
       const bin = atob(f.data.split(',')[1]);
       url = URL.createObjectURL(new Blob([Uint8Array.from(bin, ch=>ch.charCodeAt(0))], {type:f.type}));
     }
-    return {name:f.name, type:f.type, url};
+    return {name:f.name, type:f.type, data:f.data, url};
   };
-  let filesToken = 0;
+  let filesToken = 0, curFilesCase = null, fileItems = [], fileChain = Promise.resolve(), filesLoading = false;
+  function drawFiles(){
+    const grid = $('#filesGrid');
+    lbImages = fileItems.filter(f=>f.type.startsWith('image/'));
+    grid.innerHTML = fileItems.length ? fileItems.map((f,i) =>
+      `<div class="ftile" data-fi="${i}">` + (f.type.startsWith('image/')
+        ? `<img src="${f.url}" data-imgidx="${lbImages.indexOf(f)}" draggable="false">`
+        : `<a class="filechip2" href="${f.url}" target="_blank">📄 ${escapeHTML(f.name)}</a>`)
+      + `<button type="button" class="fdel" data-fdel="${i}" aria-label="ลบ">✕</button></div>`
+    ).join('') : '<p class="empty">ไม่มีไฟล์แนบสำหรับ case นี้</p>';
+    $('#filesHint').style.display = fileItems.length>1 ? '' : 'none';
+  }
+  // เขียนรายการไฟล์ (ที่ย่อแล้ว) ลง Firestore ตามลำดับปัจจุบัน — ทำทีละคิว
+  function persistFiles(){
+    const id = curFilesCase;
+    if(!id) return;
+    const items = fileItems.map(f=>({name:f.name, type:f.type, data:f.data}));
+    const c = cases.find(x=>x.id===id);
+    if(c){ c.fileCount = items.length; saveCases(); }
+    const key = 'case:'+id;
+    fileChain = fileChain.then(async ()=>{
+      const col = fs.collection('or_files');
+      for(let i=0;i<items.length;i++) await col.doc(`${key.replace(':','_')}_${i}`).set({key, i, ...items[i]});
+      const old = await col.where('key','==',key).get();
+      const b = fs.batch(); let n = 0;
+      old.docs.forEach(d=>{ if(d.data().i >= items.length){ b.delete(d.ref); n++; } });
+      if(n) await b.commit();
+    }).catch(warnNotSaved);
+  }
   async function openFiles(caseId){
     const c = cases.find(x=>x.id===caseId), token = ++filesToken;
-    $('#filesTitle').textContent = c ? `ไฟล์แนบ — ${escapeHTML(c.surgery)}` : 'ไฟล์แนบ';
+    curFilesCase = caseId; fileItems = [];
+    $('#filesTitle').textContent = c ? `ไฟล์แนบ — ${escapeHTML(c.surgery || ('ห้อง '+c.room))}` : 'ไฟล์แนบ';
     const grid = $('#filesGrid');
-    const draw = files=>{
-      lbImages = files.filter(f=>f.type.startsWith('image/'));
-      grid.innerHTML = files.length ? files.map((f) =>
-        f.type.startsWith('image/')
-          ? `<img src="${f.url}" data-imgidx="${lbImages.indexOf(f)}">`
-          : `<a class="filechip2" href="${f.url}" target="_blank">📄 ${escapeHTML(f.name)}</a>`
-      ).join('') : '<p class="empty">ไม่มีไฟล์แนบสำหรับ case นี้</p>';
-    };
     showScreen('#screenFiles');
-    if(fileStore[caseId]){ draw(fileStore[caseId]); return; }       // เพิ่งแนบจากเครื่องนี้
-    if(!(c && c.fileCount)){ draw([]); return; }
+    filesLoading = true;
+    if(!(c && c.fileCount) && !pendingWrites[caseId]){ filesLoading = false; drawFiles(); return; }
     grid.innerHTML = '<p class="empty">กำลังโหลดรูป…</p>';
     try{
+      if(pendingWrites[caseId]) await pendingWrites[caseId].catch(()=>{});
+      await fileChain;
       const snap = await fs.collection('or_files').where('key','==','case:'+caseId).get();
       if(token !== filesToken) return;
-      draw(snap.docs.map(d=>d.data()).sort((a,b)=>a.i-b.i).map(mkItem));
+      fileItems = snap.docs.map(d=>d.data()).sort((a,b)=>a.i-b.i).map(mkItem);
+      filesLoading = false; drawFiles();
     }catch(e){ if(token === filesToken) grid.innerHTML = '<p class="empty">โหลดรูปไม่สำเร็จ ลองกดย้อนกลับแล้วเปิดใหม่</p>'; }
   }
-  $('#backFromFiles').addEventListener('click', ()=>{ filesToken++; Object.keys(fileStore).forEach(k=> delete fileStore[k]); showScreen('#screenDay'); });
+  $('#backFromFiles').addEventListener('click', ()=>{ filesToken++; curFilesCase = null; Object.keys(fileStore).forEach(k=> delete fileStore[k]); showScreen('#screenDay'); if(activeDate) openDay(activeDate); });
   $('#filesGrid').addEventListener('click', e=>{
+    if(Date.now() < dragEndedAt + 350) return;
+    const del = e.target.closest('[data-fdel]');
+    if(del){
+      if(filesLoading) return;
+      if(confirm('ลบไฟล์นี้ออกจาก case?')){ fileItems.splice(Number(del.dataset.fdel),1); drawFiles(); persistFiles(); }
+      return;
+    }
     const idx = e.target.getAttribute('data-imgidx');
     if(idx!==null && idx!=='') openLightbox(Number(idx));
   });
+  $('#filesAdd').addEventListener('change', async e=>{
+    const list = Array.from(e.target.files); e.target.value='';
+    if(!list.length || !curFilesCase || filesLoading) return;
+    const id = curFilesCase;
+    try{
+      for(const f of list){ const r = await shrink(f,1600); if(curFilesCase!==id) return; fileItems.push(mkItem(r)); }
+    }catch(err){ warnNotSaved(err); }
+    drawFiles(); persistFiles();
+  });
+  // กดค้างแล้วลากเพื่อสลับลำดับ
+  let dragEndedAt = 0;
+  (function(){
+    const grid = $('#filesGrid');
+    let st = null;
+    const tileAt = (x,y, skip)=>{
+      const els = document.elementsFromPoint(x,y);
+      for(const el of els){ const t = el.closest && el.closest('.ftile'); if(t && t!==skip && grid.contains(t)) return t; }
+      return null;
+    };
+    grid.addEventListener('pointerdown', e=>{
+      if(e.button>0 || filesLoading) return;
+      const tile = e.target.closest('.ftile'); if(!tile || e.target.closest('[data-fdel]')) return;
+      st = {tile, x:e.clientX, y:e.clientY, on:false, id:e.pointerId, over:null};
+      const delay = e.pointerType==='mouse' ? 120 : 350;
+      st.timer = setTimeout(()=>{ if(!st) return; st.on = true; tile.classList.add('dragging'); try{ tile.setPointerCapture(st.id); }catch(_){} if(navigator.vibrate) navigator.vibrate(15); }, delay);
+    });
+    grid.addEventListener('pointermove', e=>{
+      if(!st) return;
+      if(!st.on){ if(Math.hypot(e.clientX-st.x, e.clientY-st.y) > 10){ clearTimeout(st.timer); st = null; } return; }
+      e.preventDefault();
+      st.tile.style.transform = `translate(${e.clientX-st.x}px,${e.clientY-st.y}px) scale(1.06)`;
+      st.tile.style.pointerEvents = 'none';
+      const o = tileAt(e.clientX, e.clientY, st.tile);
+      if(st.over && st.over!==o) st.over.classList.remove('over');
+      st.over = o; if(o) o.classList.add('over');
+    });
+    grid.addEventListener('touchmove', e=>{ if(st && st.on) e.preventDefault(); }, {passive:false});
+    const end = e=>{
+      if(!st) return;
+      clearTimeout(st.timer);
+      const s0 = st; st = null;
+      if(!s0.on) return;
+      dragEndedAt = Date.now();
+      const from = Number(s0.tile.dataset.fi);
+      const to = s0.over ? Number(s0.over.dataset.fi) : from;
+      s0.tile.style.pointerEvents = ''; s0.tile.style.transform = '';
+      if(e.type!=='pointercancel' && to!==from){
+        const [m] = fileItems.splice(from,1); fileItems.splice(to,0,m);
+        drawFiles(); persistFiles();
+      } else drawFiles();
+    };
+    grid.addEventListener('pointerup', end); grid.addEventListener('pointercancel', end);
+    grid.addEventListener('contextmenu', e=>{ if(e.target.closest('.ftile')) e.preventDefault(); });
+  })();
 
   function openLightbox(idx){ lbIndex = idx; resetZoom(); updateLightboxImg(); $('#lightbox').classList.add('open'); }
   function updateLightboxImg(){
@@ -1112,7 +1207,13 @@
       const v = rosterNotes[t.dataset.note] || '';
       if(t.value !== v) t.value = v;
     });
+    autosizeNotes();
   }
+  function autosizeNotes(){
+    document.querySelectorAll('.rosternote').forEach(t=>{ t.style.height='auto'; t.style.height = t.scrollHeight + 2 + 'px'; });
+  }
+  window.addEventListener('resize', autosizeNotes);
+  setTimeout(autosizeNotes, 0);
   function saveRosterNotes(){
     clearTimeout(noteTimer);
     const n = {};
@@ -1121,7 +1222,7 @@
     push('or_settings', {rosterNotes: n});
   }
   document.querySelectorAll('.rosternote').forEach(t=>{
-    t.addEventListener('input', ()=>{ clearTimeout(noteTimer); noteTimer = setTimeout(saveRosterNotes, 700); });
+    t.addEventListener('input', ()=>{ autosizeNotes(); clearTimeout(noteTimer); noteTimer = setTimeout(saveRosterNotes, 700); });
     t.addEventListener('blur', saveRosterNotes);
   });
   function renderRosters(){
@@ -1496,4 +1597,3 @@
 </script>
 </body>
 </html>
-
