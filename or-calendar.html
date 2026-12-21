@@ -6,27 +6,30 @@
 <title>ปฏิทินตารางผ่าตัด</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
-    --primary:#0f5e63;--primary-soft:#dfeeee;--ink:#14262b;--ink-soft:#53696f;--on-primary:#ffffff;--band:#0f5e63;
-    --bg:#eff3f3;--panel:#ffffff;--line:#d3dede;--red:#dc2626;--red-soft:#fde8e8;--warn:#b3541e;
+    --primary:#6f8aa3;--primary-soft:#e3e8f3;--ink:#2d3142;--ink-soft:#66718f;--on-primary:#ffffff;--band:#8199b0;
+    --sh-out:6px 6px 16px rgba(158,170,200,.38),-6px -6px 16px rgba(255,255,255,.9);--sh-sm:3px 3px 9px rgba(158,170,200,.34),-3px -3px 9px rgba(255,255,255,.85);--grad:linear-gradient(135deg,#7d97ae,#9cb0c4);--grad2:linear-gradient(135deg,#8199b0,#a99fc4);
+    --bg:#eef0f7;--panel:#f3f5fb;--line:#e1e5f1;--red:#dc2626;--red-soft:#fde8e8;--warn:#b3541e;
     --room1:#f2f8fe;--room2:#f2faf3;--room3:#fffbee;--room4:#f8f4fd;--room1-line:#3d6f9e;--room2-line:#3f7d4c;--room3-line:#a07f1f;--room4-line:#73569e;--doc-bg:#f6f7f8;--doc-line:#5f6670;--noshow-line:#f4a3a3;
   }
   :root:not([data-theme="light"]){@media (prefers-color-scheme:dark){
-    --primary:#6cc5c4;--primary-soft:#12302f;--ink:#e6f0f0;--ink-soft:#97afb1;--on-primary:#06292b;--band:#0c4448;
-    --bg:#0c1517;--panel:#142124;--line:#2a3d40;--red:#ff6b6b;--red-soft:#3a1414;--warn:#e69a5c;
+    --primary:#9db4ca;--primary-soft:#2a3248;--ink:#e8eaf3;--ink-soft:#a3adc8;--on-primary:#1b2233;--band:#3b4663;
+    --sh-out:6px 6px 14px rgba(0,0,0,.45),-4px -4px 12px rgba(255,255,255,.04);--sh-sm:3px 3px 8px rgba(0,0,0,.4),-2px -2px 7px rgba(255,255,255,.04);--grad:linear-gradient(135deg,#8fa7be,#a9bbcd);--grad2:linear-gradient(135deg,#55648a,#7a6f9e);
+    --bg:#1a1d2a;--panel:#222638;--line:#343a52;--red:#ff6b6b;--red-soft:#3a1414;--warn:#e69a5c;
     --room1:#162334;--room2:#16271f;--room3:#29261a;--room4:#221d33;--room1-line:#6f9fcf;--room2-line:#6fae7d;--room3-line:#c2a552;--room4-line:#a58bd0;--doc-bg:#1a202c;--doc-line:#8b93a1;--noshow-line:#a85a5a;
   }}
   :root[data-theme="dark"]{
-    --primary:#6cc5c4;--primary-soft:#12302f;--ink:#e6f0f0;--ink-soft:#97afb1;--on-primary:#06292b;--band:#0c4448;
-    --bg:#0c1517;--panel:#142124;--line:#2a3d40;--red:#ff6b6b;--red-soft:#3a1414;--warn:#e69a5c;
+    --primary:#9db4ca;--primary-soft:#2a3248;--ink:#e8eaf3;--ink-soft:#a3adc8;--on-primary:#1b2233;--band:#3b4663;
+    --sh-out:6px 6px 14px rgba(0,0,0,.45),-4px -4px 12px rgba(255,255,255,.04);--sh-sm:3px 3px 8px rgba(0,0,0,.4),-2px -2px 7px rgba(255,255,255,.04);--grad:linear-gradient(135deg,#8fa7be,#a9bbcd);--grad2:linear-gradient(135deg,#55648a,#7a6f9e);
+    --bg:#1a1d2a;--panel:#222638;--line:#343a52;--red:#ff6b6b;--red-soft:#3a1414;--warn:#e69a5c;
     --room1:#162334;--room2:#16271f;--room3:#29261a;--room4:#221d33;--room1-line:#6f9fcf;--room2-line:#6fae7d;--room3-line:#c2a552;--room4-line:#a58bd0;--doc-bg:#1a202c;--doc-line:#8b93a1;--noshow-line:#a85a5a;
   }
   html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%;}
   *{box-sizing:border-box;}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Thai Looped',system-ui,sans-serif;height:100%;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito','IBM Plex Sans Thai Looped',system-ui,sans-serif;height:100%;}
   .wrap{max-width:760px;margin:0 auto;padding:16px 14px 90px;position:relative;min-height:calc(100vh - 106px);}
   .screen{display:none;}
   .screen.active{display:block;}
@@ -279,6 +282,44 @@
   #cloudForm h2{margin:0 0 8px;font-size:19px;}
   #cloudForm label{display:block;margin:8px 0;font-weight:600;}
   #cloudForm input{width:100%;min-height:48px;font-size:16px;text-align:center;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);margin-bottom:10px;}
+
+  /* ===== Serenity style: soft neumorphic, pastel blue-lavender ===== */
+  h1,h2,h3,.daytitle,.cal-head h2,.oname,.appheader{font-family:'Quicksand','IBM Plex Sans Thai Looped',sans-serif;}
+  .cell,.case,.overview,.docrow,.reportbox,.ocbox,.filechip2{border-color:transparent;box-shadow:var(--sh-sm);}
+  .cell{border-radius:14px;}
+  .cell.blank{box-shadow:none;}
+  .cell:hover{box-shadow:var(--sh-out);}
+  .cell.today{box-shadow:0 0 0 2px var(--red),var(--sh-sm);}
+  .case{border-radius:20px;padding:15px 16px;box-shadow:var(--sh-out);}
+  .overview,.ocbox,.reportbox{border-radius:20px;}
+  .backbtn,.cal-head button,.docmove{border-color:transparent;box-shadow:var(--sh-sm);border-radius:999px;}
+  .backbtn{padding:9px 16px;}
+  .cal-head button{border-radius:50%;}
+  .backbtn:active,.cal-head button:active,.smallbtn:active{box-shadow:inset 2px 2px 6px rgba(158,170,200,.4),inset -2px -2px 6px rgba(255,255,255,.8);}
+  .addbtn,.fab{background:var(--grad);border-radius:999px;box-shadow:0 8px 18px -6px rgba(111,138,163,.65);}
+  .appheader{background:var(--grad2);border-radius:0 0 30px 30px;box-shadow:0 10px 24px -12px rgba(129,153,176,.7);}
+  .rosterimg,.rosternote{border-color:transparent;box-shadow:var(--sh-sm);}
+  .rosternote{background:var(--panel);}
+  .fabicon{border-color:transparent;box-shadow:var(--sh-out);}
+  .ftile img{box-shadow:var(--sh-sm);border-color:transparent;}
+  input,select,textarea{font-family:inherit;}
+
+  /* ===== page transitions (mixed styles) ===== */
+  @keyframes tFromRight{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
+  @keyframes tFromLeft{from{opacity:0;transform:translateX(-46px)}to{opacity:1;transform:none}}
+  @keyframes tUp{from{opacity:0;transform:translateY(60px) scale(.98)}to{opacity:1;transform:none}}
+  @keyframes tDown{from{opacity:0;transform:translateY(-34px)}to{opacity:1;transform:none}}
+  @keyframes tZoomIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+  @keyframes tZoomOut{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}
+  .screen.a-right{animation:tFromRight .42s cubic-bezier(.22,.8,.3,1) both}
+  .screen.a-left{animation:tFromLeft .42s cubic-bezier(.22,.8,.3,1) both}
+  .screen.a-up{animation:tUp .45s cubic-bezier(.22,.8,.3,1) both}
+  .screen.a-down{animation:tDown .38s cubic-bezier(.22,.8,.3,1) both}
+  .screen.a-zin{animation:tZoomIn .4s cubic-bezier(.22,.8,.3,1) both}
+  .screen.a-zout{animation:tZoomOut .4s cubic-bezier(.22,.8,.3,1) both}
+  #lightbox.open{animation:tZoomIn .3s ease both}
+  #reviewModal.open>*{animation:tUp .35s cubic-bezier(.22,.8,.3,1) both}
+  @media (prefers-reduced-motion:reduce){.screen[class*="a-"],#lightbox.open{animation:none}}
 </style>
 </head>
 <body>
@@ -624,7 +665,21 @@
   }, 60000);
 
   function docById(id){ return doctors.find(d=>d.id===id); }
-  function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active'); }
+  let curScreen = '#screenCalendar';
+  const ANIM_IN = {'#screenDay':'a-zin','#screenAdd':'a-up','#screenFiles':'a-zin','#screenReport':'a-right','#screenDoctors':'a-right','#screenOncall':'a-left','#screenCalendar':'a-zout'};
+  const ANIM_BACK = {'#screenAdd':'a-down','#screenReport':'a-left','#screenDoctors':'a-left','#screenOncall':'a-right','#screenFiles':'a-zout'};
+  function showScreen(id){
+    const from = curScreen;
+    if(from === id && $(id).classList.contains('active')) return;
+    curScreen = id;
+    document.querySelectorAll('.screen').forEach(s=>{ s.classList.remove('active','a-right','a-left','a-up','a-down','a-zin','a-zout'); });
+    const el = $(id); el.classList.add('active');
+    if(from === id) return;
+    const goingBack = (id==='#screenCalendar') || (id==='#screenDay' && from!=='#screenCalendar');
+    const anim = goingBack ? (id==='#screenDay' ? ANIM_BACK[from] : 'a-zout') : ANIM_IN[id];
+    if(anim){ void el.offsetWidth; el.classList.add(anim); }
+    window.scrollTo(0,0);
+  }
 
   function renderCalendar(){
     $('#calTitle').textContent = `${thaiMonths[curMonth]} ${curYear+543}`;
