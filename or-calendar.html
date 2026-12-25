@@ -1073,6 +1073,12 @@
     const tileAt = (x,y,skip)=>{ for(const el of document.elementsFromPoint(x,y)){ const t = el.closest && el.closest('.ftile'); if(t && t!==skip && grid.contains(t)) return t; } return null; };
     grid.addEventListener('click', e=>{
       if(Date.now() < endedAt + 350) return;
+      const im = e.target.closest('img');
+      if(im && !e.target.closest('[data-fdel]')){
+        const imgs = formFiles.filter(x=>x.url);
+        lbImages = imgs.map(x=>({name:x.file.name, type:x.file.type, url:x.url}));
+        openLightbox(imgs.indexOf(formFiles[Number(im.closest('.ftile').dataset.fi)])); return;
+      }
       const d = e.target.closest('[data-fdel]'); if(!d) return;
       const [x] = formFiles.splice(Number(d.dataset.fdel),1); if(x.url) URL.revokeObjectURL(x.url); renderFormFiles();
     });
