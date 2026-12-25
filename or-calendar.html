@@ -503,6 +503,8 @@
         <select id="fDoctor"><option value="">-</option></select>
       </div>
       <div class="field"><label for="fFiles">แนบรูปภาพ (เลือกได้หลายไฟล์)</label><input type="file" id="fFiles" multiple accept="image/*,.pdf">
+        <p class="fhint" id="fFilesHint" style="display:none">กดค้างที่รูปแล้วลากไปวางบนรูปที่ต้องการ เพื่อสลับ/ย้ายลำดับ · กด ✕ เพื่อลบรูป</p>
+        <div class="filesgrid" id="fFilesPrev"></div>
         <span id="fileEditNote" style="display:none;font-size:11px;color:var(--ink-soft);">เลือกไฟล์ใหม่เพื่อแทนที่ไฟล์เดิม หรือเว้นว่างไว้เพื่อคงไฟล์เดิม</span>
       </div>
       <div class="submitrow">
@@ -973,6 +975,7 @@
   function getRadio(name){ const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : ''; }
   function resetCaseForm(){
     $('#caseForm').reset();
+    clearFormFiles();
     ['#btnNoUD','#btnAMN','#btnOnCall'].forEach(b=>setOn(b, false));
   }
   function readCaseForm(){
@@ -1050,6 +1053,55 @@
   $('#caseForm').addEventListener('focusin', e=>{ if(e.target.matches('[list]')) fillSuggestions(); });
   $('#openAdd').addEventListener('click', openAddForm);
   $('#backFromAdd').addEventListener('click', ()=> showScreen('#screenDay'));
+  // ---- รูปแนบในฟอร์ม: ดูตัวอย่าง / ลบ / ลากสลับลำดับ ก่อนกดบันทึก ----
+  let formFiles = [];
+  function clearFormFiles(){ formFiles.forEach(x=>{ if(x.url) URL.revokeObjectURL(x.url); }); formFiles = []; if($('#fFilesPrev')) renderFormFiles(); }
+  function renderFormFiles(){
+    const g = $('#fFilesPrev');
+    g.innerHTML = formFiles.map((x,i)=>`<div class="ftile" data-fi="${i}">` + (x.url
+      ? `<img src="${x.url}" alt="" draggable="false">`
+      : `<span class="filechip2">📄 ${escapeHTML(x.file.name)}</span>`)
+      + `<button type="button" class="fdel" data-fdel="${i}" aria-label="ลบ">✕</button></div>`).join('');
+    $('#fFilesHint').style.display = formFiles.length>1 ? '' : 'none';
+  }
+  $('#fFiles').addEventListener('change', e=>{
+    Array.from(e.target.files).forEach(f=> formFiles.push({file:f, url: f.type.startsWith('image/') ? URL.createObjectURL(f) : ''}));
+    e.target.value = ''; renderFormFiles();
+  });
+  (function(){
+    const grid = $('#fFilesPrev'); let st = null, endedAt = 0;
+    const tileAt = (x,y,skip)=>{ for(const el of document.elementsFromPoint(x,y)){ const t = el.closest && el.closest('.ftile'); if(t && t!==skip && grid.contains(t)) return t; } return null; };
+    grid.addEventListener('click', e=>{
+      if(Date.now() < endedAt + 350) return;
+      const d = e.target.closest('[data-fdel]'); if(!d) return;
+      const [x] = formFiles.splice(Number(d.dataset.fdel),1); if(x.url) URL.revokeObjectURL(x.url); renderFormFiles();
+    });
+    grid.addEventListener('pointerdown', e=>{
+      if(e.button>0) return; const tile = e.target.closest('.ftile'); if(!tile || e.target.closest('[data-fdel]')) return;
+      st = {tile,x:e.clientX,y:e.clientY,on:false,id:e.pointerId,over:null};
+      st.timer = setTimeout(()=>{ if(!st) return; st.on = true; tile.classList.add('dragging'); try{ tile.setPointerCapture(st.id); }catch(_){} if(navigator.vibrate) navigator.vibrate(15); }, e.pointerType==='mouse'?120:350);
+    });
+    grid.addEventListener('pointermove', e=>{
+      if(!st) return;
+      if(!st.on){ if(Math.hypot(e.clientX-st.x,e.clientY-st.y)>10){ clearTimeout(st.timer); st=null; } return; }
+      e.preventDefault();
+      st.tile.style.transform = `translate(${e.clientX-st.x}px,${e.clientY-st.y}px) scale(1.06)`; st.tile.style.pointerEvents='none';
+      const o = tileAt(e.clientX,e.clientY,st.tile);
+      if(st.over && st.over!==o) st.over.classList.remove('over'); st.over = o; if(o) o.classList.add('over');
+    });
+    grid.addEventListener('touchmove', e=>{ if(st && st.on) e.preventDefault(); }, {passive:false});
+    const end = e=>{
+      if(!st) return; clearTimeout(st.timer); const s0 = st; st = null; if(!s0.on) return;
+      endedAt = Date.now();
+      const from = Number(s0.tile.dataset.fi), to = s0.over ? Number(s0.over.dataset.fi) : from;
+      s0.tile.style.pointerEvents=''; s0.tile.style.transform='';
+      if(e.type!=='pointercancel' && to!==from){ const [m] = formFiles.splice(from,1); formFiles.splice(to,0,m); }
+      renderFormFiles();
+    };
+    grid.addEventListener('pointerup', end); grid.addEventListener('pointercancel', end);
+    grid.addEventListener('contextmenu', e=>{ if(e.target.closest('.ftile')) e.preventDefault(); });
+  })();
+
   // ---- คัดลอก case (ทำซ้ำ N ครั้งด้วยข้อมูลเดียวกัน) ----
   let copyCount = 1;
   function setCopyCount(n){
@@ -1068,7 +1120,7 @@
   $('#caseForm').addEventListener('submit', e=>{
     e.preventDefault();
     rememberInputs();
-    const files = $('#fFiles').files;
+    const files = formFiles.map(x=>x.file);
     if(editingCaseId){
       let c = cases.find(x=>x.id===editingCaseId);
       if(!c && editingBase){ c = editingBase; cases.push(c); }   // อีกเครื่องลบไปแล้ว: ใครบันทึกทีหลังชนะ จึงสร้างกลับ
@@ -1087,7 +1139,7 @@
       }
     }
     saveCases();
-    editingCaseId = null; setCopyCount(1);
+    editingCaseId = null; setCopyCount(1); clearFormFiles();
     openDay(activeDate);
   });
 
